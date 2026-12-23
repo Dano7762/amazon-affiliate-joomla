@@ -2,6 +2,31 @@
 
 Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.0.2] - 2026-12-23
+
+Alignement sur AAWP 5.1.3. Concerne `com_aaj` et `plg_content_aaj` ; le module et le bouton d'éditeur restent en 1.0.0. Le client Creators API et le SDK d'Amazon sont identiques entre AAWP 5.1.2 et 5.1.3 ; les corrections API ci-dessous alignent AAJ sur le SDK officiel 1.3.0.
+
+### Ajouté
+
+- Keyword Auto Linker : des mots-clés choisis deviennent des liens affiliés (page produit d'un ASIN ou recherche Amazon). Page *AAJ → Keywords*, onglet *Settings → Auto Linker* (limite par mot-clé, plafond par article, titres, listes de blog, modules personnalisés, `target`, `rel`, classe CSS). Les liens existants, titres, blocs de code et shortcodes `{aaj}` ne sont pas modifiés. Nouvelle table `#__aaj_keywords`.
+
+### Sécurité
+
+- L'attribut `template` d'un shortcode n'accepte plus qu'un nom simple : `template="../..."` permettait d'inclure n'importe quel fichier PHP du serveur (équivalent du correctif AAWP 5.1.3).
+- Les ASIN des shortcodes doivent avoir le format Amazon (10 caractères alphanumériques) : un ASIN forgé pouvait injecter du HTML dans la fiche de repli.
+
+### Corrigé
+
+- En-tête `Authorization` : la version des identifiants est envoyée aussi en v3 (`Bearer <jeton>, Version 3.x`), comme le SDK officiel.
+- Requêtes `getItems` / `searchItems` limitées aux champs des modèles du SDK : `itemIdType`, `marketplace` et `partnerType` ne sont plus envoyés (la marketplace passe par l'en-tête `x-marketplace`).
+- Jeton v2 : identifiants dans le corps de la requête, comme le SDK.
+- *Test Connection* fait un vrai appel SearchItems au lieu de vérifier seulement le jeton.
+
+### Modifié
+
+- Mise à jour du schéma de base via `admin/sql/updates/mysql`.
+- `tests/check_api.php` vérifie aussi les requêtes envoyées, l'en-tête et l'Auto Linker, et refuse de tourner si les assertions PHP sont désactivées.
+
 ## [1.0.1] - 2026-11-03
 
 Alignement sur AAWP 5.1.2 (corrections Creators API). Concerne `com_aaj` et `plg_content_aaj` ; le module et le bouton d'éditeur restent en 1.0.0.
@@ -34,5 +59,6 @@ Alignement sur AAWP 5.1.2 (corrections Creators API). Concerne `com_aaj` et `plg
 
 Première version : composant `com_aaj`, plugin de contenu, bouton d'éditeur et module.
 
+[1.0.2]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/5e20ece...feat/aawp-513-sync
 [1.0.1]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/f7f5a32...042c0b5
 [1.0.0]: https://github.com/Dano7762/amazon-affiliate-joomla/commit/f7f5a32

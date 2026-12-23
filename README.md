@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.1-blue" alt="Version 1.0.1">
+  <img src="https://img.shields.io/badge/version-1.0.2-blue" alt="Version 1.0.2">
   <img src="https://img.shields.io/badge/Joomla-6-1A3867?logo=joomla&logoColor=white" alt="Joomla 6">
   <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+">
   <img src="https://img.shields.io/badge/Amazon-Creators%20API-FF9900?logo=amazon&logoColor=white" alt="Amazon Creators API">
@@ -14,7 +14,7 @@
 
 AAJ affiche des produits Amazon dans les articles Joomla à partir de votre identifiant Partenaires Amazon : fiches produit, liens texte, listes de meilleures ventes et de nouveautés. Les données (titre, prix, image, note, Prime) viennent de l'**Amazon Creators API**, le successeur de la PA-API 5, et sont mises en cache dans la base Joomla.
 
-Le projet est un portage pour Joomla 6 du plugin WordPress AAWP, aligné sur sa version 5.1.2.
+Le projet est un portage pour Joomla 6 du plugin WordPress AAWP, aligné sur sa version 5.1.3.
 
 ## Sommaire
 
@@ -23,6 +23,7 @@ Le projet est un portage pour Joomla 6 du plugin WordPress AAWP, aligné sur sa 
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Utilisation : les shortcodes](#utilisation--les-shortcodes)
+- [Keyword Auto Linker](#keyword-auto-linker)
 - [Cache](#cache)
 - [Structure du dépôt](#structure-du-dépôt)
 - [Construire les paquets](#construire-les-paquets)
@@ -39,6 +40,7 @@ Le projet est un portage pour Joomla 6 du plugin WordPress AAWP, aligné sur sa 
 - Back-office : tableau de bord, produits en cache, listes en cache (suppression, purge), réglages avec bouton de test de connexion.
 - 22 marketplaces Amazon (FR, UK, DE, IT, ES, NL, BE, IE, PL, SE, TR, AE, SA, EG, IN, US, CA, MX, BR, JP, SG, AU).
 - Identifiants Creators API v3 (Login with Amazon) et v2 (Cognito), version détectée automatiquement.
+- Keyword Auto Linker : des mots-clés de vos articles deviennent automatiquement des liens affiliés (voir [Keyword Auto Linker](#keyword-auto-linker)).
 - Liens sortants en `rel="nofollow noopener sponsored"` et texte de mention légale affilié configurable.
 - Interface en français et en anglais.
 
@@ -68,7 +70,7 @@ Les paquets prêts à installer sont dans [`dist/`](dist/) (ou dans les *Release
 
 Après l'installation, allez dans *Système → Plugins* et activez **AAJ - Content Plugin** et le bouton d'éditeur AAJ.
 
-L'installation du composant crée deux tables : `#__aaj_products` (cache des produits) et `#__aaj_lists` (cache des listes). Elles sont supprimées à la désinstallation.
+L'installation du composant crée trois tables : `#__aaj_products` (cache des produits), `#__aaj_lists` (cache des listes) et `#__aaj_keywords` (mots-clés de l'Auto Linker). Elles sont supprimées à la désinstallation.
 
 ## Configuration
 
@@ -85,7 +87,7 @@ Ouvrez *Composants → AAJ → Settings* (l'écran est libellé en anglais).
 | Default Template | Gabarit des fiches : `horizontal`, `vertical` ou `list`. | `horizontal` |
 | Disclaimer | Texte affiché sous chaque bloc de produits (par exemple « En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises »). | vide |
 
-Le bouton **Test Connection** vérifie les identifiants avant enregistrement.
+Le bouton **Test Connection** fait une vraie recherche d'un produit sur la Creators API avant d'enregistrer les identifiants.
 
 ## Utilisation : les shortcodes
 
@@ -149,6 +151,24 @@ Il coûte actuellement {aaj type="field" asin="B08N5WRWNW" field="price"}.
 | `items` | `bestseller`, `new_releases` | 1 à 10 |
 | `field`, `size` | `field` | Voir le tableau ci-dessus |
 
+## Keyword Auto Linker
+
+Dans *Composants → AAJ → Keywords*, associez un mot-clé à un ASIN (lien vers la page produit) ou à des termes de recherche Amazon. Le plugin de contenu remplace ensuite ce mot-clé par un lien affilié dans les articles, mot entier et sans tenir compte de la casse. Le mot-clé le plus long l'emporte (« casque bluetooth » avant « casque »).
+
+Ne sont jamais modifiés : les liens existants, les blocs `code`, `pre`, `script` et `style`, les attributs HTML et les shortcodes `{aaj}`. Les titres `h1` à `h6` sont ignorés sauf réglage contraire.
+
+Réglages (*Settings → Auto Linker*) :
+
+| Réglage | Description | Défaut |
+|---|---|---|
+| Enable Auto Linker | Active la fonction. Sans mot-clé actif, rien ne change. | activé |
+| Replacement limit | Liens par mot-clé dans un article, remplaçable mot-clé par mot-clé (`0` = illimité) | `2` |
+| Max links per article | Tous mots-clés confondus (`0` = illimité) | `6` |
+| Link in headings | Remplace aussi dans les titres | non |
+| Link in blog / featured listings | Vues blog de catégorie et articles en vedette, en plus des articles seuls | non |
+| Link in Custom modules | Modules « Contenu personnalisé » avec « Préparer le contenu » | oui |
+| Link target / rel / CSS class | Attributs des liens (`rel` doit garder `sponsored`) | `_blank`, `sponsored nofollow`, vide |
+
 ## Cache
 
 Chaque produit récupéré est enregistré dans `#__aaj_products`, chaque liste dans `#__aaj_lists`. Le rafraîchissement est paresseux : quand une page affiche un produit dont le cache a dépassé la durée configurée, AAJ interroge l'API à ce moment-là. Il n'y a pas de tâche planifiée.
@@ -165,12 +185,13 @@ component/                  com_aaj
 │   │   ├── Api/AmazonApi.php           client Creators API (jeton OAuth, getItems, searchItems, listes)
 │   │   ├── Product/AajProduct.php      conversion réponse API -> ligne de cache, accès aux champs
 │   │   ├── Helper/RenderHelper.php     helpers utilisés par les gabarits
+│   │   ├── Helper/AutoLinker.php       Keyword Auto Linker (traitement du texte)
 │   │   ├── Helper/ConfigHelper.php
 │   │   ├── Cache/CacheManager.php
 │   │   └── Database/                   tables produits et listes
-│   ├── controllers/        dashboard, products, lists, settings, api (recherche)
-│   ├── views/              dashboard, products, lists, settings, asinpicker
-│   ├── sql/                install / uninstall
+│   ├── controllers/        dashboard, products, lists, keywords, settings, api (recherche)
+│   ├── views/              dashboard, products, lists, keywords, settings, asinpicker
+│   ├── sql/                install / uninstall / updates
 │   └── language/           en-GB, fr-FR
 ├── media/                  css, js, images (installés dans media/com_aaj)
 └── site/aaj.php
@@ -195,8 +216,8 @@ Chaque zip contient le *contenu* du dossier de l'extension à sa racine (le mani
 
 ```bash
 mkdir -p dist
-(cd component  && zip -r ../dist/1_com_aaj_1.0.1.zip .)
-(cd plugin     && zip -r ../dist/2_plg_content_aaj_1.0.1.zip .)
+(cd component  && zip -r ../dist/1_com_aaj_1.0.2.zip .)
+(cd plugin     && zip -r ../dist/2_plg_content_aaj_1.0.2.zip .)
 (cd module     && zip -r ../dist/3_mod_aaj_products_1.0.0.zip .)
 (cd plugin_xtd && zip -r ../dist/4_plg_editors-xtd_aaj_1.0.0.zip .)
 ```
@@ -204,17 +225,17 @@ mkdir -p dist
 Sous Windows PowerShell :
 
 ```powershell
-Compress-Archive -Path component\* -DestinationPath dist\1_com_aaj_1.0.1.zip -Force
+Compress-Archive -Path component\* -DestinationPath dist\1_com_aaj_1.0.2.zip -Force
 ```
 
 Pensez à mettre à jour la balise `<version>` du manifeste concerné avant de publier.
 
 ## Tests
 
-Un autotest vérifie la conversion des réponses de l'API (champs prix, remise, disponibilité, Prime, avis) et la logique de pagination des listes, sans installation Joomla :
+Un autotest vérifie, sans installation Joomla, la conversion des réponses de l'API (champs prix, remise, disponibilité, Prime, avis), la pagination des listes, les champs et l'en-tête envoyés à l'API (comparés au SDK officiel 1.3.0) et l'Auto Linker :
 
 ```bash
-php tests/check_api.php
+php -d zend.assertions=1 tests/check_api.php
 ```
 
 Il affiche `OK` si tout passe.

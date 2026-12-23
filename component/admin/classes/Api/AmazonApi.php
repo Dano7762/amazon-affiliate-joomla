@@ -172,13 +172,11 @@ class AmazonApi
     {
         if (is_string($asins)) $asins = [$asins];
 
+        // Only fields of the SDK's GetItemsRequestContent; the marketplace goes in the x-marketplace header.
         $payload = [
-            'itemIds'     => array_values(array_slice($asins, 0, 10)),
-            'itemIdType'  => 'ASIN',
-            'marketplace' => $this->marketplace,
-            'partnerTag'  => $this->partnerTag,
-            'partnerType' => 'Associates',
-            'resources'   => $resources ?: self::$defaultResources,
+            'itemIds'    => array_values(array_slice($asins, 0, 10)),
+            'partnerTag' => $this->partnerTag,
+            'resources'  => $resources ?: self::$defaultResources,
         ];
 
         $resp = $this->request('/catalog/v1/getItems', $payload);
@@ -203,9 +201,7 @@ class AmazonApi
         $payload = [
             'searchIndex' => $searchIndex,
             'itemCount'   => max(1, min($count, 10)),
-            'marketplace' => $this->marketplace,
             'partnerTag'  => $this->partnerTag,
-            'partnerType' => 'Associates',
             'resources'   => self::$defaultResources,
         ];
         if ($keywords !== '')     $payload['keywords']     = $keywords;
@@ -247,8 +243,8 @@ class AmazonApi
      */
     public function testCredentials(): bool
     {
-        $token = $this->getBearerToken();
-        return $token !== null;
+        // Like AAWP: a real 1-item SearchItems call, since a valid token alone doesn't prove catalog access.
+        return $this->searchItems('test', 'All', 1) !== null;
     }
 
     // ── Authentication ────────────────────────────────────────────────────────
@@ -275,13 +271,14 @@ class AmazonApi
                 ]);
                 $headers = ['Content-Type' => 'application/json'];
             } else {
-                // v2.x : form-encoded with Basic auth
-                $body    = 'grant_type=client_credentials&scope=creatorsapi/default';
-                $creds   = base64_encode($this->clientId . ':' . $this->clientSecret);
-                $headers = [
-                    'Content-Type'  => 'application/x-www-form-urlencoded',
-                    'Authorization' => 'Basic ' . $creds,
-                ];
+                // v2.x : form-encoded, credentials in the body (as the official SDK 1.3.0 does)
+                $body    = http_build_query([
+                    'grant_type'    => 'client_credentials',
+                    'client_id'     => $this->clientId,
+                    'client_secret' => $this->clientSecret,
+                    'scope'         => 'creatorsapi/default',
+                ]);
+                $headers = ['Content-Type' => 'application/x-www-form-urlencoded'];
             }
 
             $resp = $http->post($endpoint, $body, $headers, 30);
@@ -313,19 +310,13 @@ class AmazonApi
 
     // ── HTTP Request ──────────────────────────────────────────────────────────
 
-    private function request(string $path, array $payload): ?array
+    protected function request(string $path, array $payload): ?array
     {
         $token = $this->getBearerToken();
         if (!$token) return null;
 
-        // v3: Authorization: Bearer <token>
-        // v2: Authorization: Bearer <token>, Version <version>
-        $authHeader = str_starts_with($this->credVersion, '3')
-            ? "Bearer {$token}"
-            : "Bearer {$token}, Version {$this->credVersion}";
-
         $headers = [
-            'Authorization' => $authHeader,
+            'Authorization' => $this->authHeader($token),
             'Content-Type'  => 'application/json',
             'x-marketplace' => $this->marketplace,
         ];
@@ -360,6 +351,12 @@ class AmazonApi
             $this->errors[] = ['Code' => 0, 'Message' => $e->getMessage()];
             return null;
         }
+    }
+
+    /** The official SDK 1.3.0 sends the credential version for v2 AND v3 credentials. */
+    private function authHeader(string $token): string
+    {
+        return "Bearer {$token}, Version {$this->credVersion}";
     }
 
     private function handleErrors(array $errors): void

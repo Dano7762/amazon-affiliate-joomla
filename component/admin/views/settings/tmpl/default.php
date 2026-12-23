@@ -72,6 +72,7 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
     <div class="aaj-tab active" data-tab="api">🔑 API Credentials</div>
     <div class="aaj-tab" data-tab="general">⚙️ General</div>
     <div class="aaj-tab" data-tab="output">🎨 Output</div>
+    <div class="aaj-tab" data-tab="autolink">🔗 Auto Linker</div>
   </div>
 
   <!-- ======================================================
@@ -244,6 +245,79 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
         </div>
       </div>
 
+    </div></div>
+  </div>
+
+  <!-- ======================================================
+       TAB AUTO LINKER
+  ====================================================== -->
+  <div class="aaj-pane" id="aaj-pane-autolink">
+    <div class="card"><div class="card-body">
+      <input type="hidden" name="jform[autolink_form]" value="1">
+
+      <p class="text-muted">Keywords are managed in <a href="<?php echo Route::_('index.php?option=com_aaj&view=keywords'); ?>">AAJ → Keywords</a>.
+        Requires the <em>Content - AAJ</em> plugin to be enabled.</p>
+
+      <?php foreach ([
+          'autolink_enabled'     => ['Enable Auto Linker', 'Turn keywords into affiliate links'],
+          'autolink_in_headings' => ['Link in headings', 'Also replace keywords inside h1–h6'],
+          'autolink_in_listings' => ['Link in blog / featured listings', 'Category blog and featured views (otherwise single articles only)'],
+          'autolink_in_modules'  => ['Link in Custom modules', 'Custom modules with "Prepare Content" enabled'],
+      ] as $name => [$label, $help]): ?>
+      <div class="row mb-3 align-items-center">
+        <label class="col-md-3 col-form-label fw-bold" for="aaj-<?php echo $name; ?>"><?php echo $label; ?></label>
+        <div class="col-md-9">
+          <input type="checkbox" class="form-check-input" id="aaj-<?php echo $name; ?>" name="jform[<?php echo $name; ?>]" value="1"<?php echo $cfg[$name] ? ' checked' : ''; ?>>
+          <small class="text-muted ms-2"><?php echo $help; ?></small>
+        </div>
+      </div>
+      <?php endforeach; ?>
+
+      <div class="row mb-3 align-items-center">
+        <label class="col-md-3 col-form-label fw-bold">Replacement limit</label>
+        <div class="col-md-2">
+          <input type="number" name="jform[autolink_replacement_limit]" class="form-control" min="0"
+                 value="<?php echo (int)$cfg['autolink_replacement_limit']; ?>">
+        </div>
+        <div class="col-md-7"><small class="text-muted">Links per keyword in one article (0 = unlimited). Default: 2</small></div>
+      </div>
+
+      <div class="row mb-3 align-items-center">
+        <label class="col-md-3 col-form-label fw-bold">Max links per article</label>
+        <div class="col-md-2">
+          <input type="number" name="jform[autolink_max_links]" class="form-control" min="0"
+                 value="<?php echo (int)$cfg['autolink_max_links']; ?>">
+        </div>
+        <div class="col-md-7"><small class="text-muted">All keywords together (0 = unlimited). Default: 6</small></div>
+      </div>
+
+      <div class="row mb-3 align-items-center">
+        <label class="col-md-3 col-form-label fw-bold">Link target</label>
+        <div class="col-md-3">
+          <select name="jform[autolink_target]" class="form-select">
+            <option value="_blank"<?php echo $cfg['autolink_target']==='_blank'?' selected':''; ?>>New window (_blank)</option>
+            <option value="_self"<?php echo $cfg['autolink_target']==='_self'?' selected':''; ?>>Same window (_self)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row mb-3 align-items-center">
+        <label class="col-md-3 col-form-label fw-bold">Link rel</label>
+        <div class="col-md-4">
+          <input type="text" name="jform[autolink_rel]" class="form-control"
+                 value="<?php echo htmlspecialchars($cfg['autolink_rel']); ?>">
+        </div>
+        <div class="col-md-5"><small class="text-muted">Amazon requires affiliate links to be marked: keep <code>sponsored</code>.</small></div>
+      </div>
+
+      <div class="row mb-3 align-items-center">
+        <label class="col-md-3 col-form-label fw-bold">Extra CSS class</label>
+        <div class="col-md-4">
+          <input type="text" name="jform[autolink_css_class]" class="form-control"
+                 value="<?php echo htmlspecialchars($cfg['autolink_css_class']); ?>">
+        </div>
+        <div class="col-md-5"><small class="text-muted">Added to <code>aaj-autolink</code></small></div>
+      </div>
     </div></div>
   </div>
 

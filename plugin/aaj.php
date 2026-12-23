@@ -26,6 +26,9 @@ class PlgContentAaj extends CMSPlugin
             return;
         }
 
+        // Before shortcodes, so product boxes are not auto-linked ({aaj ...} is skipped by the linker)
+        $article->text = $this->autoLink((string) $context, $article->text);
+
         // Handle HTML-encoded braces that editors like JCE may produce
         $text = html_entity_decode($article->text, ENT_QUOTES, 'UTF-8');
 
@@ -34,6 +37,45 @@ class PlgContentAaj extends CMSPlugin
         }
 
         $article->text = $this->processShortcodes($article->text);
+    }
+
+    /**
+     * Keyword Auto Linker (AAWP 5.1.3): articles always, listings / custom modules if enabled.
+     */
+    private function autoLink(string $context, string $text): string
+    {
+        if (!$this->getParam('autolink_enabled', 1) || Factory::getApplication()->isClient('administrator')) {
+            return $text;
+        }
+        $allowed = $context === 'com_content.article'
+            || ($this->getParam('autolink_in_listings', 0) && in_array($context, ['com_content.category', 'com_content.featured'], true))
+            || ($this->getParam('autolink_in_modules', 1) && $context === 'mod_custom.content');
+        if (!$allowed) {
+            return $text;
+        }
+
+        static $keywords = null;
+        if ($keywords === null) {
+            try {
+                $db = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+                $keywords = $db->setQuery($db->getQuery(true)->select('*')->from('#__aaj_keywords')
+                    ->where('status = 1'))->loadAssocList() ?: [];
+            } catch (\Exception $e) {
+                $keywords = []; // table missing (component not updated yet)
+            }
+        }
+        if (!$keywords) {
+            return $text;
+        }
+
+        return \Aaj\Component\Aaj\Administrator\Helper\AutoLinker::process($text, $keywords, [
+            'replacement_limit' => (int) $this->getParam('autolink_replacement_limit', 2),
+            'max_links'         => (int) $this->getParam('autolink_max_links', 6),
+            'target'            => $this->getParam('autolink_target', '_blank'),
+            'rel'               => $this->getParam('autolink_rel', 'sponsored nofollow'),
+            'css_class'         => $this->getParam('autolink_css_class', ''),
+            'in_headings'       => (int) $this->getParam('autolink_in_headings', 0),
+        ], $this->getParam('api_country', 'com'), $this->getParam('api_tag', ''));
     }
 
     private function processShortcodes(string $content): string
@@ -80,7 +122,7 @@ class PlgContentAaj extends CMSPlugin
 
     private function renderBox(array $atts): string
     {
-        $asins = array_filter(array_map('trim', explode(',', $atts['asin'] ?? $atts['id'] ?? '')));
+        $asins = array_filter(array_map('trim', explode(',', $atts['asin'] ?? $atts['id'] ?? '')), fn($a) => $this->isAsin($a));
         if (empty($asins)) return $this->debugMsg('renderBox: no ASIN found in atts');
 
         $products = [];
@@ -110,7 +152,7 @@ class PlgContentAaj extends CMSPlugin
     private function renderLink(array $atts): string
     {
         $asin = trim($atts['asin'] ?? $atts['id'] ?? '');
-        if (!$asin) return '';
+        if (!$this->isAsin($asin)) return '';
         $row = $this->getOrFetch($asin);
         if (!$row) return '';
         $title = htmlspecialchars($atts['title'] ?? $row['title'] ?? $asin, ENT_QUOTES);
@@ -135,7 +177,7 @@ class PlgContentAaj extends CMSPlugin
     {
         $asin  = trim($atts['asin'] ?? '');
         $field = $atts['field'] ?? 'price';
-        if (!$asin) return '';
+        if (!$this->isAsin($asin)) return '';
         $row = $this->getOrFetch($asin);
         if (!$row) return '';
         switch ($field) {
@@ -155,6 +197,11 @@ class PlgContentAaj extends CMSPlugin
 
     private function renderProductLoop(array $rows, string $type, string $template, array $atts): string
     {
+        // Security (cf. AAWP 5.1.3): the template name comes from the shortcode, a plain name only
+        // so "../" can never include a file outside tmpl/.
+        if (!preg_match('/^[a-z0-9_-]+$/i', $template)) {
+            $template = 'horizontal';
+        }
         $tmplFile = JPATH_PLUGINS . "/content/aaj/tmpl/{$type}/{$template}.php";
         if (!is_file($tmplFile)) {
             $tmplFile = JPATH_PLUGINS . "/content/aaj/tmpl/{$type}/horizontal.php";
@@ -448,6 +495,15 @@ class PlgContentAaj extends CMSPlugin
                 $url = $row['url'] ?? '';
                 return $url ?: "https://www.amazon.{$tld}/dp/{$asin}?tag={$tag}";
         }
+    }
+
+    /**
+     * Security: the ASIN comes from the shortcode and ends up in URLs/HTML (fallback box), so only
+     * a real ASIN/ISBN-10 format is accepted (blocks HTML injection past Joomla's text filters).
+     */
+    private function isAsin(string $asin): bool
+    {
+        return (bool) preg_match('/^[A-Z0-9]{10}$/i', $asin);
     }
 
     private function getParam(string $key, mixed $default = null): mixed
