@@ -32,6 +32,15 @@ class AajViewSettings
             'box_template'          => $p->get('box_template', 'horizontal'),
             'bestseller_template'   => $p->get('bestseller_template', 'horizontal'),
             'new_releases_template' => $p->get('new_releases_template', 'horizontal'),
+            'autolink_enabled'           => (int) $p->get('autolink_enabled', 1),
+            'autolink_replacement_limit' => (int) $p->get('autolink_replacement_limit', 2),
+            'autolink_max_links'         => (int) $p->get('autolink_max_links', 6),
+            'autolink_target'            => $p->get('autolink_target', '_blank'),
+            'autolink_rel'               => $p->get('autolink_rel', 'sponsored nofollow'),
+            'autolink_css_class'         => $p->get('autolink_css_class', ''),
+            'autolink_in_headings'       => (int) $p->get('autolink_in_headings', 0),
+            'autolink_in_listings'       => (int) $p->get('autolink_in_listings', 0),
+            'autolink_in_modules'        => (int) $p->get('autolink_in_modules', 1),
         ];
         $this->apiReady = $this->config['api_status'];
         $this->stores = [

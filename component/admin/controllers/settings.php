@@ -29,15 +29,23 @@ class AajControllerSettings extends BaseController
             'api_key', 'api_secret', 'api_tag', 'api_country',
             'shortcode_tag', 'disclaimer', 'button_style',
             'box_template', 'bestseller_template', 'new_releases_template',
+            'autolink_target', 'autolink_rel', 'autolink_css_class',
         ];
         foreach ($fields as $f) {
             if (isset($data[$f])) {
                 $params->set($f, $data[$f]);
             }
         }
-        foreach (['cache_duration', 'title_length'] as $f) {
+        foreach (['cache_duration', 'title_length',
+                  'autolink_replacement_limit', 'autolink_max_links'] as $f) {
             if (isset($data[$f])) {
-                $params->set($f, (int) $data[$f]);
+                $params->set($f, max(0, (int) $data[$f]));
+            }
+        }
+        // Checkboxes: absent from the POST when unticked. Only on the settings form (it carries this marker).
+        if (isset($data['autolink_form'])) {
+            foreach (['autolink_enabled', 'autolink_in_headings', 'autolink_in_listings', 'autolink_in_modules'] as $f) {
+                $params->set($f, empty($data[$f]) ? 0 : 1);
             }
         }
 

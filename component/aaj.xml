@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="component" method="upgrade">
     <name>com_aaj</name>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <description>AAJ - Amazon Affiliate product boxes, links and lists for Joomla 6.</description>
     <author>AAJ</author>
     <authorUrl>https://getaaj.com</authorUrl>
@@ -14,6 +14,9 @@
     <uninstall><sql>
         <file driver="mysql" charset="utf8mb4">admin/sql/uninstall.mysql.utf8mb4.sql</file>
     </sql></uninstall>
+    <update><schemas>
+        <schemapath type="mysql">admin/sql/updates/mysql</schemapath>
+    </schemas></update>
 
     <files folder="site">
         <file>aaj.php</file>
@@ -25,6 +28,7 @@
             <menu link="option=com_aaj&amp;view=dashboard">Dashboard</menu>
             <menu link="option=com_aaj&amp;view=products">Products</menu>
             <menu link="option=com_aaj&amp;view=lists">Lists</menu>
+            <menu link="option=com_aaj&amp;view=keywords">Keywords</menu>
             <menu link="option=com_aaj&amp;view=settings">Settings</menu>
         </submenu>
         <files folder="admin">

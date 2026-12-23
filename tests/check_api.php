@@ -1,6 +1,9 @@
 <?php
 // Self-check, no Joomla needed:  php tests/check_api.php
 // Item shape = Creators API JSON, field paths from the official PHP SDK 1.3.0 models (AAWP 5.1.2).
+// Asserts are skipped silently when zend.assertions != 1 (production php.ini): refuse to report a false OK.
+if (ini_get('zend.assertions') !== '1') exit("Run with: php -d zend.assertions=1 tests/check_api.php\n");
+ini_set('assert.exception', '1');
 define('_JEXEC', 1);
 require __DIR__ . '/../component/admin/classes/Product/AajProduct.php';
 require __DIR__ . '/../component/admin/classes/Api/AmazonApi.php';
@@ -63,5 +66,52 @@ assert($stub->calls === [['', 1, 'NewestArrivals', '2454160031'], ['', 2, 'Newes
 $stub->calls = [];
 $stub->getListItems('casque bluetooth', 'BestSellers', 5);
 assert($stub->calls === [['casque bluetooth', 1, '', '']]);
+
+// Requests carry only SDK model fields (GetItemsRequestContent / SearchItemsRequestContent), marketplace in header
+$cap = new class('amzn1.x', 's', 'tag-21', 'fr') extends AmazonApi {
+    public array $sent = [];
+    protected function request(string $path, array $payload): ?array {
+        $this->sent[$path] = $payload;
+        return ['itemsResult' => ['items' => [['asin' => 'A']]], 'searchResult' => ['items' => [['asin' => 'B']]]];
+    }
+};
+$cap->getItems(['B000TEST01']);
+$cap->getListItems('2454160031', 'NewReleases', 10);
+assert(array_keys($cap->sent['/catalog/v1/getItems']) === ['itemIds', 'partnerTag', 'resources']);
+$sdkSearch = ['actor','artist','author','availability','brand','browseNodeId','condition','currencyOfPreference','deliveryFlags',
+    'itemCount','itemPage','keywords','languagesOfPreference','maxPrice','minPrice','minReviewsRating','minSavingPercent',
+    'partnerTag','properties','resources','searchIndex','sortBy','title'];
+assert(!array_diff(array_keys($cap->sent['/catalog/v1/searchItems']), $sdkSearch));
+assert($cap->sent['/catalog/v1/searchItems']['browseNodeId'] === '2454160031');
+assert($cap->testCredentials() === true); // real SearchItems call, not just a token
+
+// Authorization header: version sent for v3 too (SDK 1.3.0 DefaultApi::buildAuthenticatedHeaders)
+$auth = fn(AmazonApi $a) => (fn() => $this->authHeader('TOK'))->call($a);
+assert($auth(new AmazonApi('amzn1.application-oa2-client.x', 's', 't', 'fr')) === 'Bearer TOK, Version 3.2');
+assert($auth(new AmazonApi('7abc123cognito', 's', 't', 'com')) === 'Bearer TOK, Version 2.1');
+
+// Keyword Auto Linker
+require __DIR__ . '/../component/admin/classes/Helper/AutoLinker.php';
+use Aaj\Component\Aaj\Administrator\Helper\AutoLinker;
+$kws  = [
+    ['id' => 1, 'keyword' => 'casque', 'target_type' => 'asin', 'target_value' => 'b000test01', 'max_replacements' => 0],
+    ['id' => 2, 'keyword' => 'casque bluetooth', 'target_type' => 'search', 'target_value' => 'casque bluetooth', 'max_replacements' => 1],
+];
+$opts = ['replacement_limit' => 2, 'max_links' => 6];
+$al   = fn(string $h, array $o = []) => AutoLinker::process($h, $kws, $o + $opts, 'fr', 'tag-21');
+
+$out = $al('<p>Un Casque bluetooth, un casque, un casque, un casque.</p>');
+assert(substr_count($out, '<a ') === 3);                                     // 1 (limit 1) + 2 (global limit)
+assert(str_contains($out, 'href="https://www.amazon.fr/s?k=casque%20bluetooth&amp;tag=tag-21"'));
+assert(str_contains($out, '>Casque bluetooth</a>'));                         // longest first, case kept
+assert(str_contains($out, 'href="https://www.amazon.fr/dp/B000TEST01/?tag=tag-21"'));
+assert(str_contains($out, 'rel="sponsored nofollow"'));
+
+$skip = '<a href="/x">casque</a><h2>casque</h2><code>casque</code>{aaj asin="B0" keywords="casque"}<span title="casque">x</span>';
+assert($al($skip) === $skip);                                                // links, headings, code, shortcodes, attributes
+assert(substr_count($al('<h2>casque</h2>', ['in_headings' => 1]), '<a ') === 1);
+assert(substr_count($al('<p>casque casque casque</p>', ['max_links' => 1]), '<a ') === 1);
+assert($al('<p>casques</p>') === '<p>casques</p>');                          // whole words only
+assert(AutoLinker::buildUrl(['target_type' => 'asin', 'target_value' => '../evil'], 'fr', 't') === '');
 
 echo "OK\n";

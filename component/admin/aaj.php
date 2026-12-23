@@ -44,6 +44,7 @@ $controllerMap = [
     'settings' => 'AajControllerSettings',
     'products' => 'AajControllerProducts',
     'lists'    => 'AajControllerLists',
+    'keywords' => 'AajControllerKeywords',
     'api'      => 'AajControllerApi',
 ];
 
