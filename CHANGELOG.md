@@ -59,6 +59,6 @@ Alignement sur AAWP 5.1.2 (corrections Creators API). Concerne `com_aaj` et `plg
 
 Première version : composant `com_aaj`, plugin de contenu, bouton d'éditeur et module.
 
-[1.0.2]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/5e20ece...feat/aawp-513-sync
+[1.0.2]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/f7f5a32...042c0b5
 [1.0.0]: https://github.com/Dano7762/amazon-affiliate-joomla/commit/f7f5a32
