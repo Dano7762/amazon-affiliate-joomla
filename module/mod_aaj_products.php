@@ -1,17 +1,34 @@
 <?php
 defined('_JEXEC') or die;
-use Joomla\CMS\Helper\ModuleHelper;
 
-// Same autoloader as plugin
-$compSrc = JPATH_ADMINISTRATOR . '/components/com_aaj/classes';
-if (is_dir($compSrc)) {
-    spl_autoload_register(function (string $class) use ($compSrc): void {
-        $prefix = 'Aaj\\Component\\Aaj\\Administrator\\';
-        if (strncmp($class, $prefix, strlen($prefix)) !== 0) return;
-        $file = $compSrc . DIRECTORY_SEPARATOR
-              . str_replace('\\', DIRECTORY_SEPARATOR, substr($class, strlen($prefix))) . '.php';
-        if (is_file($file)) require_once $file;
-    });
+use Joomla\CMS\Helper\ModuleHelper;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Plugin\PluginHelper;
+
+// The content plugin does the rendering: without it the raw shortcode would show up
+if (!PluginHelper::isEnabled('content', 'aaj')) {
+    return;
 }
 
-require ModuleHelper::getLayoutPath('mod_aaj_products', $params->get('template', 'horizontal'));
+$type = $params->get('type', 'box');
+$atts = ['type' => $type, 'template' => $params->get('template', 'widget-small')];
+
+if ($type === 'box') {
+    $atts['asin'] = $params->get('asin', '');
+} else {
+    $atts['category'] = $params->get('category', '');
+    $atts['items']    = (int) $params->get('items', 5);
+}
+
+$shortcode = '{aaj';
+foreach ($atts as $name => $value) {
+    $shortcode .= ' ' . $name . '="' . str_replace(['"', '{', '}'], '', (string) $value) . '"';
+}
+
+$html = HTMLHelper::_('content.prepare', $shortcode . '}', '', 'mod_aaj_products.content');
+
+if (trim($html) === '') {
+    return;
+}
+
+require ModuleHelper::getLayoutPath('mod_aaj_products', $params->get('layout', 'default'));

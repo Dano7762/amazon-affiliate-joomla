@@ -2,7 +2,7 @@
 <extension type="package" method="upgrade">
     <name>AAJ - Amazon Affiliate Joomla</name>
     <packagename>aaj</packagename>
-    <version>1.0.4</version>
+    <version>1.0.5</version>
     <description>AAJ - Amazon Affiliate product boxes, links and lists for Joomla 6.</description>
     <author>AAJ</author>
     <authorUrl>https://getaaj.com</authorUrl>

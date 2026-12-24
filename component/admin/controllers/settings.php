@@ -27,7 +27,7 @@ class AajControllerSettings extends BaseController
 
         $fields = [
             'api_key', 'api_secret', 'api_tag', 'api_country',
-            'shortcode_tag', 'disclaimer', 'button_style',
+            'disclaimer', 'button_style',
             'box_template', 'bestseller_template', 'new_releases_template',
             'autolink_target', 'autolink_rel', 'autolink_css_class',
         ];
@@ -35,6 +35,9 @@ class AajControllerSettings extends BaseController
             if (isset($data[$f])) {
                 $params->set($f, $data[$f]);
             }
+        }
+        if (isset($data['shortcode_tag'])) {
+            $params->set('shortcode_tag', \Aaj\Component\Aaj\Administrator\Helper\Shortcode::cleanTag((string) $data['shortcode_tag']));
         }
         foreach (['cache_duration', 'title_length',
                   'autolink_replacement_limit', 'autolink_max_links'] as $f) {

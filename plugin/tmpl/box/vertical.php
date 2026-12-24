@@ -36,7 +36,7 @@ defined('_JEXEC') or die;
         <div class="aaj-product__rating">
             <?php echo $r->getProductStarRating(); ?>
             <?php if ($r->getProductReviews()) : ?>
-            <span class="aaj-product__reviews">(<?php echo $r->getProductReviews(); ?> avis)</span>
+            <span class="aaj-product__reviews">(<?php echo \Joomla\CMS\Language\Text::sprintf('PLG_CONTENT_AAJ_REVIEWS', $r->getProductReviews()); ?>)</span>
             <?php endif; ?>
         </div>
         <?php endif; ?>

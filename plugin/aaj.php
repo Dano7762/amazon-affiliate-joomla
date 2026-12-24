@@ -1,8 +1,10 @@
 <?php
 defined('_JEXEC') or die;
 
+use Aaj\Component\Aaj\Administrator\Helper\Shortcode;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 
 // Register PSR-4 autoloader for com_aaj classes
 $compSrc = JPATH_ADMINISTRATOR . '/components/com_aaj/classes';
@@ -28,13 +30,6 @@ class PlgContentAaj extends CMSPlugin
 
         // Before shortcodes, so product boxes are not auto-linked ({aaj ...} is skipped by the linker)
         $article->text = $this->autoLink((string) $context, $article->text);
-
-        // Handle HTML-encoded braces that editors like JCE may produce
-        $text = html_entity_decode($article->text, ENT_QUOTES, 'UTF-8');
-
-        if (strpos($text, '{aaj') === false) {
-            return;
-        }
 
         $article->text = $this->processShortcodes($article->text);
     }
@@ -74,35 +69,19 @@ class PlgContentAaj extends CMSPlugin
             'target'            => $this->getParam('autolink_target', '_blank'),
             'rel'               => $this->getParam('autolink_rel', 'sponsored nofollow'),
             'css_class'         => $this->getParam('autolink_css_class', ''),
+            'shortcode_tag'     => $this->getParam('shortcode_tag', 'aaj'),
             'in_headings'       => (int) $this->getParam('autolink_in_headings', 0),
         ], $this->getParam('api_country', 'com'), $this->getParam('api_tag', ''));
     }
 
     private function processShortcodes(string $content): string
     {
-        // Decode HTML entities so the regex can match regardless of editor encoding
-        $decoded = html_entity_decode($content, ENT_QUOTES, 'UTF-8');
-
-        $result = preg_replace_callback(
-            '/\{aaj([^}]*)\}/',
-            function (array $m): string {
-                return $this->renderShortcode($this->parseAtts($m[1]));
-            },
-            $decoded
-        );
-
-        return $result ?? $content;
-    }
-
-    private function parseAtts(string $raw): array
-    {
-        $atts = [];
-        // Match both straight quotes and HTML-encoded quotes (&quot;)
-        preg_match_all('/(\w+)\s*=\s*(?:["\']|&quot;)([^"\'&]*)(?:["\']|&quot;)/', $raw, $matches, PREG_SET_ORDER);
-        foreach ($matches as $m) {
-            $atts[strtolower($m[1])] = $m[2];
-        }
-        return $atts;
+        // Only the shortcodes are decoded: decoding the whole article would turn escaped code samples into live HTML
+        return preg_replace_callback(
+            '/' . Shortcode::regex($this->getParam('shortcode_tag', 'aaj')) . '/is',
+            fn(array $m): string => $this->renderShortcode(Shortcode::parseAtts($m[0])),
+            $content
+        ) ?? $content;
     }
 
     private function renderShortcode(array $atts): string
@@ -186,7 +165,7 @@ class PlgContentAaj extends CMSPlugin
             case 'url':     return $this->buildUrl($row, 'basic');
             case 'rating':  return $row['rating'] ?? '';
             case 'reviews': return (string)($row['reviews'] ?? '');
-            case 'prime':   return $row['is_prime'] ? 'Yes' : 'No';
+            case 'prime':   return Text::_($row['is_prime'] ? 'JYES' : 'JNO');
             case 'image':
                 $imgs = json_decode($row['image_ids'] ?? '{}', true);
                 $src  = $imgs[$atts['size'] ?? 'medium'] ?? '';
@@ -203,6 +182,9 @@ class PlgContentAaj extends CMSPlugin
             $template = 'horizontal';
         }
         $tmplFile = JPATH_PLUGINS . "/content/aaj/tmpl/{$type}/{$template}.php";
+        if (!is_file($tmplFile)) {
+            $tmplFile = JPATH_PLUGINS . "/content/aaj/tmpl/box/{$template}.php"; // shared templates (widget-small)
+        }
         if (!is_file($tmplFile)) {
             $tmplFile = JPATH_PLUGINS . "/content/aaj/tmpl/{$type}/horizontal.php";
         }
@@ -261,7 +243,7 @@ class PlgContentAaj extends CMSPlugin
              . "</a></div>"
              . "<div class=\"aaj-product__content\"><a class=\"aaj-product__title\" href=\"{$url}\" target=\"_blank\" rel=\"nofollow noopener sponsored\">{$title}</a></div>"
              . "<div class=\"aaj-product__footer\"><span class=\"aaj-product__price\">" . htmlspecialchars($price) . "</span>"
-             . "<a href=\"{$url}\" class=\"aaj-product__btn aaj-product__btn--detail aaj-product__btn--amazon\" target=\"_blank\" rel=\"nofollow noopener sponsored\">Voir sur Amazon</a></div>"
+             . "<a href=\"{$url}\" class=\"aaj-product__btn aaj-product__btn--detail aaj-product__btn--amazon\" target=\"_blank\" rel=\"nofollow noopener sponsored\">" . Text::_('PLG_CONTENT_AAJ_VIEW') . "</a></div>"
              . "</div>";
     }
 
@@ -300,7 +282,7 @@ class PlgContentAaj extends CMSPlugin
         // No reliable image URL without API — use local placeholder
         $img  = \Joomla\CMS\Uri\Uri::root() . 'media/com_aaj/img/placeholder-medium.jpg';
 
-        $btnText = $this->getParam('button_text', '') ?: 'Voir sur Amazon';
+        $btnText = $this->getParam('button_text', '') ?: Text::_('PLG_CONTENT_AAJ_VIEW');
         $tldUp   = strtoupper($tld);
 
         return '<div class="aaj aaj--box">'
@@ -313,12 +295,12 @@ class PlgContentAaj extends CMSPlugin
              . '<div class="aaj-product__content">'
              . '<p class="aaj-product__title">'
              . '<a href="' . $url . '" target="_blank" rel="nofollow noopener sponsored">'
-             . 'Voir le produit sur Amazon ' . $tldUp
+             . Text::sprintf('PLG_CONTENT_AAJ_VIEW_STORE', $tldUp)
              . '</a>'
              . '</p>'
              . '</div>'
              . '<div class="aaj-product__footer">'
-             . '<span class="aaj-product__price">Prix disponible sur Amazon</span>'
+             . '<span class="aaj-product__price">' . Text::_('PLG_CONTENT_AAJ_PRICE_ON_AMAZON') . '</span>'
              . '<a href="' . $url . '" class="aaj-product__btn aaj-product__btn--detail aaj-product__btn--amazon" target="_blank" rel="nofollow noopener sponsored">'
              . htmlspecialchars($btnText, ENT_QUOTES)
              . '</a>'
@@ -364,7 +346,7 @@ class PlgContentAaj extends CMSPlugin
             foreach ($items as $item) {
                 $data = \Aaj\Component\Aaj\Administrator\Product\AajProduct::fromApiItem($item);
                 if (!$data['asin']) continue;
-                $this->upsertProduct($db, $data);
+                $this->upsertProduct($data);
                 $results[] = $data;
             }
             return $results;
@@ -417,7 +399,7 @@ class PlgContentAaj extends CMSPlugin
             foreach ($items as $item) {
                 $data = \Aaj\Component\Aaj\Administrator\Product\AajProduct::fromApiItem($item);
                 if (!$data['asin']) continue;
-                $pid      = $this->upsertProduct($db, $data);
+                $pid      = $this->upsertProduct($data);
                 $stored[] = ['asin' => $data['asin'], 'id' => $pid];
                 $rows[]   = $data;
             }
@@ -429,33 +411,9 @@ class PlgContentAaj extends CMSPlugin
         }
     }
 
-    private function upsertProduct(\Joomla\Database\DatabaseInterface $db, array $data): int
+    private function upsertProduct(array $data): int
     {
-        $q = $db->getQuery(true)->select('id')->from('#__aaj_products')
-                ->where('asin = ' . $db->quote($data['asin']))->setLimit(1);
-        $db->setQuery($q);
-        $existing = $db->loadResult();
-        $data['date_updated'] = date('Y-m-d H:i:s');
-
-        if ($existing) {
-            $q2 = $db->getQuery(true)->update('#__aaj_products');
-            foreach ($data as $col => $val) {
-                if ($col !== 'id' && $col !== 'date_created') {
-                    $q2->set($db->quoteName($col) . ' = ' . $db->quote($val));
-                }
-            }
-            $q2->where('id = ' . (int)$existing);
-            $db->setQuery($q2)->execute();
-            return (int)$existing;
-        }
-
-        $data['date_created'] = $data['date_updated'];
-        // One values() call = one SQL row
-        $q3 = $db->getQuery(true)->insert('#__aaj_products')
-                 ->columns($db->quoteName(array_keys($data)))
-                 ->values(implode(',', array_map([$db, 'quote'], $data)));
-        $db->setQuery($q3)->execute();
-        return (int)$db->insertid();
+        return (new \Aaj\Component\Aaj\Administrator\Database\ProductsTable())->upsert($data);
     }
 
     private function upsertList(\Joomla\Database\DatabaseInterface $db, string $key, string $type,

@@ -91,6 +91,7 @@ assert($auth(new AmazonApi('amzn1.application-oa2-client.x', 's', 't', 'fr')) ==
 assert($auth(new AmazonApi('7abc123cognito', 's', 't', 'com')) === 'Bearer TOK, Version 2.1');
 
 // Keyword Auto Linker
+require __DIR__ . '/../component/admin/classes/Helper/Shortcode.php';
 require __DIR__ . '/../component/admin/classes/Helper/AutoLinker.php';
 use Aaj\Component\Aaj\Administrator\Helper\AutoLinker;
 $kws  = [
@@ -113,5 +114,18 @@ assert(substr_count($al('<h2>casque</h2>', ['in_headings' => 1]), '<a ') === 1);
 assert(substr_count($al('<p>casque casque casque</p>', ['max_links' => 1]), '<a ') === 1);
 assert($al('<p>casques</p>') === '<p>casques</p>');                          // whole words only
 assert(AutoLinker::buildUrl(['target_type' => 'asin', 'target_value' => '../evil'], 'fr', 't') === '');
+
+// Shortcodes: custom tag next to {aaj}, encoded braces, other text left alone, quotes inside values
+use Aaj\Component\Aaj\Administrator\Helper\Shortcode;
+$sc = fn(string $t, string $tag = 'aaj') => preg_replace_callback('/' . Shortcode::regex($tag) . '/is',
+    fn($m) => json_encode(Shortcode::parseAtts($m[0]), JSON_UNESCAPED_UNICODE), $t);
+assert($sc('{aaj type="box" asin=\'B0\'}') === '{"type":"box","asin":"B0"}');
+assert($sc('&#123;aaj title=&quot;Voir l&#39;offre&quot;&#125; fin}') === '{"title":"Voir l\'offre"} fin}');
+assert($sc('&lt;b&gt; {aaj asin="B0"}') === '&lt;b&gt; {"asin":"B0"}');
+assert($sc('{aajx asin="B0"} {amz asin="B0"}') === '{aajx asin="B0"} {amz asin="B0"}');
+assert($sc('{amz asin="B0"}{aaj asin="B1"}', 'AMZ') === '{"asin":"B0"}{"asin":"B1"}');
+assert(Shortcode::cleanTag('a}|b/') === 'ab' && Shortcode::cleanTag('{}') === 'aaj');
+$enc = '&#123;aaj keywords="casque"&#125;{amz keywords="casque"}';
+assert($al($enc, ['shortcode_tag' => 'amz']) === $enc);
 
 echo "OK\n";

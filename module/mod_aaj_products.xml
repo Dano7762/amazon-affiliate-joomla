@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="module" client="site" method="upgrade">
     <name>mod_aaj_products</name>
-    <version>1.0.4</version>
+    <version>1.0.5</version>
     <description>MOD_AAJ_PRODUCTS_DESCRIPTION</description>
     <author>AAJ</author>
     <authorUrl>https://getaaj.com</authorUrl>
@@ -12,6 +12,27 @@
         <filename module="mod_aaj_products">mod_aaj_products.php</filename>
         <folder>tmpl</folder>
     </files>
+
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field name="type" type="list" label="MOD_AAJ_PRODUCTS_TYPE" default="box">
+                    <option value="box">MOD_AAJ_PRODUCTS_TYPE_BOX</option>
+                    <option value="bestseller">MOD_AAJ_PRODUCTS_TYPE_BESTSELLER</option>
+                    <option value="new_releases">MOD_AAJ_PRODUCTS_TYPE_NEW_RELEASES</option>
+                </field>
+                <field name="asin" type="text" label="MOD_AAJ_PRODUCTS_ASIN" description="MOD_AAJ_PRODUCTS_ASIN_DESC" hint="B08N5WRWNW,B07FZ8S74R" showon="type:box" />
+                <field name="category" type="text" label="MOD_AAJ_PRODUCTS_CATEGORY" description="MOD_AAJ_PRODUCTS_CATEGORY_DESC" showon="type!:box" />
+                <field name="items" type="number" label="MOD_AAJ_PRODUCTS_ITEMS" default="5" min="1" max="10" showon="type!:box" />
+                <field name="template" type="list" label="MOD_AAJ_PRODUCTS_TEMPLATE" default="widget-small">
+                    <option value="widget-small">MOD_AAJ_PRODUCTS_TEMPLATE_COMPACT</option>
+                    <option value="list">MOD_AAJ_PRODUCTS_TEMPLATE_LIST</option>
+                    <option value="vertical">MOD_AAJ_PRODUCTS_TEMPLATE_VERTICAL</option>
+                    <option value="horizontal">MOD_AAJ_PRODUCTS_TEMPLATE_HORIZONTAL</option>
+                </field>
+            </fieldset>
+        </fields>
+    </config>
 
     <languages folder="language">
         <language tag="en-GB">en-GB/mod_aaj_products.ini</language>

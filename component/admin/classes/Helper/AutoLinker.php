@@ -16,7 +16,7 @@ class AutoLinker
     /**
      * @param string $html     Content to process
      * @param array  $keywords Rows of #__aaj_keywords (id, keyword, target_type asin|search, target_value, max_replacements)
-     * @param array  $opts     replacement_limit, max_links, target, rel, css_class, in_headings
+     * @param array  $opts     replacement_limit, max_links, target, rel, css_class, in_headings, shortcode_tag
      * @param string $tld      Amazon store, e.g. 'fr'
      * @param string $tag      Associate tag
      */
@@ -51,11 +51,11 @@ class AutoLinker
         $depth  = ['a' => 0, 'h' => 0, 'code' => 0];
 
         // Tags and {aaj ...} shortcodes are delimiters: only the text between them is touched.
-        $parts = preg_split('/(<[^>]+>|\{aaj[^}]*\})/i', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $parts = preg_split('/(<[^>]+>|' . Shortcode::regex($opts['shortcode_tag'] ?? 'aaj') . ')/is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
 
         foreach ($parts as $i => $part) {
             if ($part === '') continue;
-            if ($part[0] === '<' || $part[0] === '{') {
+            if ($i % 2) { // odd = captured delimiter
                 if (preg_match('/^<(\/?)(a|h[1-6]|code|pre|script|style)[\s>]/i', $part, $m)) {
                     $k = strtolower($m[2]);
                     $k = $k === 'a' ? 'a' : ($k[0] === 'h' ? 'h' : 'code');
