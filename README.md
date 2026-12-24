@@ -21,6 +21,7 @@ Le projet est un portage pour Joomla 6 du plugin WordPress AAWP, aligné sur sa 
 - [Fonctionnalités](#fonctionnalités)
 - [Prérequis](#prérequis)
 - [Installation](#installation)
+- [Démarrage rapide](#démarrage-rapide)
 - [Mises à jour](#mises-à-jour)
 - [Configuration](#configuration)
 - [Utilisation : les shortcodes](#utilisation--les-shortcodes)
@@ -31,21 +32,24 @@ Le projet est un portage pour Joomla 6 du plugin WordPress AAWP, aligné sur sa 
 - [Construire les paquets](#construire-les-paquets)
 - [Publier une version](#publier-une-version)
 - [Tests](#tests)
+- [Dépannage](#dépannage)
 - [Limites connues](#limites-connues)
 - [Licence](#licence)
 
 ## Fonctionnalités
 
-- Fiches produit `box` en trois gabarits : horizontal, vertical, liste. Plusieurs ASIN possibles dans un même shortcode.
+- Fiches produit `box` en quatre gabarits : horizontal, vertical, liste et compact (`widget-small`). Plusieurs ASIN possibles dans un même shortcode.
 - Liens texte affiliés (`link`) et champs isolés (`field`) : prix, titre, URL, note, nombre d'avis, Prime, image.
 - Listes de meilleures ventes (`bestseller`) et de nouveautés (`new_releases`), par catégorie Amazon (browse node) ou par mots-clés, jusqu'à 10 produits.
-- Bouton « AAJ » dans l'éditeur d'articles : recherche de produits par mot-clé via l'API et insertion du shortcode.
-- Back-office : tableau de bord, produits en cache, listes en cache (suppression, purge), réglages avec bouton de test de connexion.
-- 22 marketplaces Amazon (FR, UK, DE, IT, ES, NL, BE, IE, PL, SE, TR, AE, SA, EG, IN, US, CA, MX, BR, JP, SG, AU).
+- Module de site pour afficher des produits hors des articles, par exemple en colonne latérale.
+- Bouton « Produit Amazon » dans l'éditeur d'articles : recherche de produits par mot-clé via l'API et insertion du shortcode.
+- Back-office : tableau de bord, produits en cache, listes en cache, mots-clés, réglages avec bouton de test de connexion.
+- 17 boutiques Amazon au choix (US, CA, UK, DE, FR, IT, ES, JP, AU, IN, BR, MX, NL, PL, SE, AE, SG).
 - Identifiants Creators API v3 (Login with Amazon) et v2 (Cognito), version détectée automatiquement.
 - Keyword Auto Linker : des mots-clés de vos articles deviennent automatiquement des liens affiliés (voir [Keyword Auto Linker](#keyword-auto-linker)).
 - Liens sortants en `rel="nofollow noopener sponsored"` et texte de mention légale affilié configurable.
-- Interface en français et en anglais.
+- Mises à jour signalées et installées depuis Joomla.
+- Fiches produit, module et bouton d'éditeur en français et en anglais. Les écrans d'administration du composant sont en anglais.
 
 ## Prérequis
 
@@ -66,12 +70,24 @@ Installez `pkg_aaj_<version>.zip` via *Système → Installer → Extensions*. L
 |---|---|---|
 | `com_aaj` | Composant | Back-office, client API, tables, CSS/JS. Les autres extensions chargent ses classes. |
 | `plg_content_aaj` | Plugin de contenu | Transforme les shortcodes `{aaj ...}` en HTML. |
-| `plg_editors-xtd_aaj` | Plugin bouton d'éditeur | Ajoute le bouton « AAJ » sous l'éditeur. |
+| `plg_editors-xtd_aaj` | Plugin bouton d'éditeur | Ajoute le bouton « Produit Amazon » à l'éditeur. |
 | `mod_aaj_products` | Module de site | Facultatif : affiche des produits choisis, des meilleures ventes ou des nouveautés, par exemple en colonne latérale. |
 
-Après l'installation, allez dans *Système → Plugins* et activez **AAJ - Content Plugin** et le bouton d'éditeur AAJ.
+Après l'installation, allez dans *Système → Plugins* et activez **AAJ - Content Plugin** et **AAJ - Bouton éditeur** (cherchez « aaj »). Joomla les installe désactivés.
 
 L'installation du composant crée trois tables : `#__aaj_products` (cache des produits), `#__aaj_lists` (cache des listes) et `#__aaj_keywords` (mots-clés de l'Auto Linker). Elles sont supprimées à la désinstallation.
+
+N'installez pas les versions 1.0.2 et 1.0.3 : leur composant échoue à l'installation.
+
+## Démarrage rapide
+
+1. Installez le paquet et activez les deux plugins, comme ci-dessus.
+2. Dans *Composants → AAJ → Settings*, onglet *API Credentials*, choisissez votre boutique, saisissez le Client ID, le Client Secret et le tag partenaire, puis cliquez sur **Test Connection**. Si le test réussit, les identifiants sont enregistrés.
+3. Dans *Composants → AAJ → Products*, saisissez un ASIN et cliquez sur **Fetch Product**. Le produit doit apparaître dans la liste.
+4. Dans un article, cliquez sur le bouton **Produit Amazon** de l'éditeur, ou écrivez `{aaj type="box" asin="VOTRE_ASIN"}`.
+5. Affichez l'article sur le site.
+
+L'ASIN est le code de 10 caractères qui suit `/dp/` dans l'adresse d'une page produit Amazon.
 
 ## Mises à jour
 
@@ -99,7 +115,7 @@ Le bouton **Test Connection** fait une vraie recherche d'un produit sur la Creat
 
 ## Utilisation : les shortcodes
 
-Les shortcodes s'écrivent directement dans le texte d'un article, ou s'insèrent avec le bouton AAJ de l'éditeur. Les guillemets simples ou doubles sont acceptés, et les accolades encodées par certains éditeurs (JCE par exemple) sont gérées.
+Les shortcodes s'écrivent directement dans le texte d'un article, ou s'insèrent avec le bouton AAJ de l'éditeur. Les guillemets simples ou doubles sont acceptés, et une valeur entre guillemets doubles peut contenir une apostrophe (`title="Voir l'offre"`). Si vous avez défini un *Shortcode Tag*, il s'emploie à la place de `aaj`. Enfin, les accolades encodées par certains éditeurs (JCE par exemple) sont gérées.
 
 ### Fiche produit
 
@@ -161,7 +177,17 @@ Il coûte actuellement {aaj type="field" asin="B08N5WRWNW" field="price"}.
 
 ## Module
 
-Dans *Contenu → Modules du site*, créez un module **AAJ Products Module**, puis choisissez son contenu (ASIN, meilleures ventes ou nouveautés) et son gabarit. Le plugin de contenu AAJ doit être activé, sinon le module n'affiche rien.
+Dans *Contenu → Modules du site*, créez un module **AAJ Products Module**, puis réglez-le :
+
+| Réglage | Description | Défaut |
+|---|---|---|
+| Contenu | Produits choisis, meilleures ventes ou nouveautés | Produits choisis |
+| ASIN | Pour les produits choisis : un ou plusieurs ASIN séparés par des virgules | vide |
+| Catégorie ou mots-clés | Pour les listes : identifiant de catégorie Amazon ou mots-clés | vide |
+| Nombre de produits | Pour les listes : 1 à 10 | `5` |
+| Gabarit | Compact, liste, vertical ou horizontal | Compact |
+
+Choisissez ensuite une position du template et les pages où l'afficher, comme pour tout module Joomla. Le plugin de contenu AAJ doit être activé, sinon le module n'affiche rien.
 
 ## Keyword Auto Linker
 
@@ -185,7 +211,7 @@ Réglages (*Settings → Auto Linker*) :
 
 Chaque produit récupéré est enregistré dans `#__aaj_products`, chaque liste dans `#__aaj_lists`. Le rafraîchissement est paresseux : quand une page affiche un produit dont le cache a dépassé la durée configurée, AAJ interroge l'API à ce moment-là. Il n'y a pas de tâche planifiée.
 
-Pour forcer une mise à jour, supprimez le produit ou la liste dans *Composants → AAJ → Products* ou *Lists* ; ils seront rechargés au prochain affichage.
+Pour forcer une mise à jour, supprimez le produit ou la liste dans *Composants → AAJ → Products* ou *Lists* ; ils seront rechargés au prochain affichage. Pour ajouter un produit ou actualiser sa ligne tout de suite, saisissez son ASIN dans *Products* et cliquez sur **Fetch Product**.
 
 ## Structure du dépôt
 
@@ -202,7 +228,7 @@ component/                  com_aaj
 │   │   ├── Helper/ConfigHelper.php
 │   │   ├── Cache/CacheManager.php
 │   │   └── Database/                   tables produits et listes
-│   ├── controllers/        dashboard, products, lists, keywords, settings, api (recherche)
+│   ├── controllers/        dashboard, products, lists, keywords, settings, api (recherche, Fetch Product)
 │   ├── views/              dashboard, products, lists, keywords, settings, asinpicker
 │   ├── sql/                install / uninstall / updates
 │   └── language/           en-GB, fr-FR
@@ -210,7 +236,7 @@ component/                  com_aaj
 └── site/aaj.php
 plugin/                     plg_content_aaj (shortcodes + gabarits tmpl/{box,bestseller,new_releases})
 plugin_xtd/                 plg_editors-xtd_aaj (bouton d'éditeur)
-module/                     mod_aaj_products
+module/                     mod_aaj_products (réglages ; l'affichage passe par le plugin de contenu)
 tests/check_api.php         autotest sans Joomla
 tests/check_updates.php     cohérence manifestes / updates / dist
 package/pkg_aaj.xml         manifeste du paquet qui regroupe les quatre extensions
@@ -219,13 +245,15 @@ updates/                    fichiers lus par Joomla pour les alertes de mise à 
 dist/                       paquets zip installables
 ```
 
-Les classes du composant utilisent l'espace de noms `Aaj\Component\Aaj\Administrator\`. Le plugin et le module enregistrent leur propre autoloader vers `administrator/components/com_aaj/classes`.
+Les classes du composant utilisent l'espace de noms `Aaj\Component\Aaj\Administrator\`. Le plugin de contenu enregistre son propre autoloader vers `administrator/components/com_aaj/classes`.
 
 ### Personnaliser l'affichage
 
-Les gabarits HTML sont dans `plugin/tmpl/<type>/<gabarit>.php`. Chaque gabarit reçoit un objet `$r` (`RenderHelper`) avec `$r->item` (le produit `AajProduct`), `$r->atts` (attributs du shortcode) et `$r->type`. Les styles sont dans `component/media/css/main.css`, avec des classes BEM préfixées `aaj-` (`aaj-product`, `aaj-product__title`, `aaj-product__btn`...).
+Les gabarits HTML sont dans `plugin/tmpl/<type>/<gabarit>.php` (`plugins/content/aaj/tmpl/` sur un site installé). Si un gabarit manque pour une liste, celui de `box` est utilisé. Chaque gabarit reçoit un objet `$r` (`RenderHelper`) avec `$r->item` (le produit `AajProduct`), `$r->atts` (attributs du shortcode) et `$r->type`. Les styles sont dans `component/media/css/main.css`, avec des classes BEM préfixées `aaj-` (`aaj-product`, `aaj-product__title`, `aaj-product__btn`...).
 
 Un nom de gabarit inconnu retombe sur `horizontal`.
+
+Une mise à jour d'AAJ remplace les fichiers livrés. Pour garder vos changements, créez un gabarit sous un autre nom (par exemple `tmpl/box/perso.php`) et appelez-le avec `template="perso"`. Les textes des boutons se changent dans *Système → Surcharges de langue* (constantes `PLG_CONTENT_AAJ_...`).
 
 ## Construire les paquets
 
@@ -244,13 +272,35 @@ La commande crée `dist/pkg_aaj_<version>.zip` et met à jour `updates/pkg_aaj.x
 
 ## Tests
 
-Un autotest vérifie, sans installation Joomla, la conversion des réponses de l'API (champs prix, remise, disponibilité, Prime, avis), la pagination des listes, les champs et l'en-tête envoyés à l'API (comparés au SDK officiel 1.3.0) et l'Auto Linker :
+Un autotest vérifie, sans installation Joomla, la conversion des réponses de l'API (champs prix, remise, disponibilité, Prime, avis), la pagination des listes, les champs et l'en-tête envoyés à l'API (comparés au SDK officiel 1.3.0), l'Auto Linker et la lecture des shortcodes :
 
 ```bash
 php -d zend.assertions=1 tests/check_api.php
 ```
 
-Il affiche `OK` si tout passe.
+Un second vérifie que les manifestes, le fichier de mise à jour et le zip de `dist/` concordent :
+
+```bash
+php tests/check_updates.php
+```
+
+Chacun affiche `OK` si tout passe.
+
+La 1.0.5 a aussi été testée sur Joomla 6.0.0 avec une API Amazon simulée : installation, mise à niveau, administration, shortcodes et module. Les appels réels à Amazon n'ont pas encore été vérifiés.
+
+## Dépannage
+
+| Symptôme | À vérifier |
+|---|---|
+| Le texte `{aaj ...}` s'affiche tel quel | Le plugin **AAJ - Content Plugin** est-il activé ? |
+| Une fiche affiche seulement un lien « Voir le produit sur Amazon » | L'API n'a pas renvoyé le produit : relancez *Test Connection*, puis vérifiez l'ASIN et la boutique choisie. |
+| Une liste n'affiche rien | Identifiants, puis catégorie ou mots-clés. |
+| Le module n'affiche rien | Plugin de contenu activé, ASIN ou catégorie renseignés, position et pages du module. |
+| Le bouton d'éditeur n'apparaît pas | Le plugin **AAJ - Bouton éditeur** est-il activé ? |
+| Le bouton d'éditeur affiche une erreur 403 | L'utilisateur doit avoir l'accès à l'interface d'administration du composant AAJ. |
+| Aucune alerte de mise à jour | *Système → Mises à jour → Extensions*, puis *Vider le cache* et *Rechercher des mises à jour*. |
+
+Les erreurs de l'API sont écrites dans les journaux Joomla, catégorie `com_aaj`.
 
 ## Limites connues
 
