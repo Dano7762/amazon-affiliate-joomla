@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="plugin" group="content" method="upgrade">
     <name>aaj</name>
-    <version>1.0.4</version>
+    <version>1.0.5</version>
     <description>PLG_CONTENT_AAJ_DESCRIPTION</description>
     <author>AAJ</author>
     <authorUrl>https://getaaj.com</authorUrl>
@@ -11,6 +11,7 @@
     <files>
         <filename plugin="aaj">aaj.php</filename>
         <folder>tmpl</folder>
+        <folder>language</folder>
     </files>
 
     <languages folder="language">

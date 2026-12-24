@@ -179,7 +179,7 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
         <div class="col-md-4">
           <input type="text" name="jform[shortcode_tag]" class="form-control"
                  value="<?php echo htmlspecialchars($cfg['shortcode_tag']); ?>">
-          <small class="text-muted">Used in articles: <code>{aaj type="box" asin="B0..."}</code>. Default: <code>aaj</code></small>
+          <small class="text-muted">Used in articles: <code>{aaj type="box" asin="B0..."}</code>. Default: <code>aaj</code>, which always keeps working.</small>
         </div>
       </div>
 

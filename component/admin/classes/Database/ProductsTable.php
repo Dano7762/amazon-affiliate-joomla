@@ -156,13 +156,12 @@ class ProductsTable
     public function insert(array $data): int
     {
         $data = $this->sanitize($data);
+        $data['date_created'] = $data['date_updated'] = Factory::getDate()->toSql();
 
-        $query = $this->db->getQuery(true)->insert($this->db->quoteName($this->tableName));
-
-        foreach ($data as $col => $val) {
-            $query->columns($this->db->quoteName($col));
-            $query->values($this->db->quote($val));
-        }
+        // One values() call = one SQL row
+        $query = $this->db->getQuery(true)->insert($this->db->quoteName($this->tableName))
+            ->columns($this->db->quoteName(array_keys($data)))
+            ->values(implode(',', array_map([$this->db, 'quote'], $data)));
 
         $this->db->setQuery($query);
         $this->db->execute();
@@ -175,6 +174,7 @@ class ProductsTable
     public function update(int $id, array $data): bool
     {
         $data = $this->sanitize($data);
+        unset($data['date_created']);
         $data['date_updated'] = Factory::getDate()->toSql();
 
         $query = $this->db->getQuery(true)

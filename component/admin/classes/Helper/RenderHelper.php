@@ -10,6 +10,7 @@ namespace Aaj\Component\Aaj\Administrator\Helper;
 defined('_JEXEC') or die;
 
 use Aaj\Component\Aaj\Administrator\Product\AajProduct;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 
 /**
@@ -224,16 +225,16 @@ class RenderHelper
 
     public function getButton(string $type = 'buy'): string
     {
-        $style = $this->atts['button_style'] ?? $this->config['button_style'] ?? 'amazon';
+        $style = preg_replace('/[^a-z0-9_-]/i', '', $this->atts['button_style'] ?? $this->config['button_style'] ?? 'amazon');
         $icon  = $this->config['button_icon'] ?? 'black';
 
         if ($type === 'detail') {
             $url  = $this->getProductUrl();
-            $text = !empty($this->config['button_text']) ? $this->config['button_text'] : 'Voir sur Amazon';
+            $text = !empty($this->config['button_text']) ? $this->config['button_text'] : Text::_('PLG_CONTENT_AAJ_VIEW');
             $cls  = 'aaj-product__btn aaj-product__btn--detail aaj-product__btn--' . $style;
         } else {
             $url  = $this->getProductUrl('cart');
-            $text = 'Ajouter au panier';
+            $text = Text::_('PLG_CONTENT_AAJ_ADD_TO_CART');
             $cls  = 'aaj-product__btn aaj-product__btn--cart aaj-product__btn--' . $style;
         }
 
@@ -257,7 +258,7 @@ class RenderHelper
         $ribbons = '';
 
         if ($this->item->getSalesRank() === 1) {
-            $ribbons .= '<span class="aaj-product__ribbon aaj-product__ribbon--bestseller">#1 Bestseller</span>';
+            $ribbons .= '<span class="aaj-product__ribbon aaj-product__ribbon--bestseller">' . Text::_('PLG_CONTENT_AAJ_BESTSELLER') . '</span>';
         }
 
         if ($this->productIsOnSale() && $this->item->getSavingsPercentage() >= 20) {

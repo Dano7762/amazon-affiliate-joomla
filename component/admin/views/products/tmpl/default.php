@@ -43,11 +43,12 @@ document.getElementById('aaj-fetch')?.addEventListener('click', function() {
   if (!asin) return;
   var msg = document.getElementById('aaj-msg');
   msg.style.display='block'; msg.className='alert alert-info'; msg.textContent='Loading...';
-  fetch('index.php?option=com_aaj&task=settings.fetchAsin&format=json&<?php echo \Joomla\CMS\Session\Session::getFormToken(); ?>=1&asin='+encodeURIComponent(asin))
+  fetch('index.php?option=com_aaj&task=api.fetchAsin&<?php echo \Joomla\CMS\Session\Session::getFormToken(); ?>=1&asin='+encodeURIComponent(asin))
     .then(r=>r.json()).then(d=>{
       msg.className = d.success ? 'alert alert-success' : 'alert alert-danger';
-      msg.textContent = d.success ? '✅ '+d.title : '❌ '+d.message;
+      msg.textContent = d.success ? '✅ '+d.data.title : '❌ '+d.message;
       if (d.success) setTimeout(()=>location.reload(), 1000);
-    });
+    })
+    .catch(() => { msg.className = 'alert alert-danger'; msg.textContent = '❌ Request failed'; });
 });
 </script>

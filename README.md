@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.4-blue" alt="Version 1.0.4">
+  <img src="https://img.shields.io/badge/version-1.0.5-blue" alt="Version 1.0.5">
   <img src="https://img.shields.io/badge/Joomla-6-1A3867?logo=joomla&logoColor=white" alt="Joomla 6">
   <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+">
   <img src="https://img.shields.io/badge/Amazon-Creators%20API-FF9900?logo=amazon&logoColor=white" alt="Amazon Creators API">
@@ -24,6 +24,7 @@ Le projet est un portage pour Joomla 6 du plugin WordPress AAWP, aligné sur sa 
 - [Mises à jour](#mises-à-jour)
 - [Configuration](#configuration)
 - [Utilisation : les shortcodes](#utilisation--les-shortcodes)
+- [Module](#module)
 - [Keyword Auto Linker](#keyword-auto-linker)
 - [Cache](#cache)
 - [Structure du dépôt](#structure-du-dépôt)
@@ -66,7 +67,7 @@ Installez `pkg_aaj_<version>.zip` via *Système → Installer → Extensions*. L
 | `com_aaj` | Composant | Back-office, client API, tables, CSS/JS. Les autres extensions chargent ses classes. |
 | `plg_content_aaj` | Plugin de contenu | Transforme les shortcodes `{aaj ...}` en HTML. |
 | `plg_editors-xtd_aaj` | Plugin bouton d'éditeur | Ajoute le bouton « AAJ » sous l'éditeur. |
-| `mod_aaj_products` | Module de site | Facultatif, voir [Limites connues](#limites-connues). |
+| `mod_aaj_products` | Module de site | Facultatif : affiche des produits choisis, des meilleures ventes ou des nouveautés, par exemple en colonne latérale. |
 
 Après l'installation, allez dans *Système → Plugins* et activez **AAJ - Content Plugin** et le bouton d'éditeur AAJ.
 
@@ -88,6 +89,7 @@ Ouvrez *Composants → AAJ → Settings* (l'écran est libellé en anglais).
 | Associate Tag | Votre tag partenaire, ajouté à tous les liens. | — |
 | Amazon Store | Marketplace Amazon utilisée pour les requêtes et les liens. | `com` |
 | Cache Duration | En heures. Au-delà, le produit est redemandé à l'API au prochain affichage. | `720` (30 jours) |
+| Shortcode Tag | Nom de shortcode supplémentaire (`amz` permet `{amz ...}`). `{aaj ...}` fonctionne toujours. | `aaj` |
 | Title Length | Nombre de caractères avant coupure du titre. | `100` |
 | Button Style | `amazon` (dégradé orange) ou `standard`. | `amazon` |
 | Default Template | Gabarit des fiches : `horizontal`, `vertical` ou `list`. | `horizontal` |
@@ -142,7 +144,7 @@ Il coûte actuellement {aaj type="field" asin="B08N5WRWNW" field="price"}.
 | `url` | URL affiliée |
 | `rating` | Note moyenne |
 | `reviews` | Nombre d'avis |
-| `prime` | `Yes` ou `No` |
+| `prime` | « Oui » ou « Non », dans la langue du site |
 | `image` | Balise `<img>` ; ajoutez `size="small"`, `"medium"` (défaut) ou `"large"` |
 
 ### Récapitulatif des attributs
@@ -151,11 +153,15 @@ Il coûte actuellement {aaj type="field" asin="B08N5WRWNW" field="price"}.
 |---|---|---|
 | `type` | tous | `box` (défaut), `link`, `bestseller`, `new_releases`, `field` |
 | `asin` / `id` | `box`, `link`, `field` | Un ASIN, ou plusieurs séparés par des virgules pour `box` (`field` n'accepte que `asin`) |
-| `template` | `box`, `bestseller`, `new_releases` | `horizontal`, `vertical`, `list` |
+| `template` | `box`, `bestseller`, `new_releases` | `horizontal`, `vertical`, `list`, `widget-small` |
 | `title` | `link` | Texte du lien |
 | `category` / `keywords` | `bestseller`, `new_releases` | Browse node ou mots-clés |
 | `items` | `bestseller`, `new_releases` | 1 à 10 |
 | `field`, `size` | `field` | Voir le tableau ci-dessus |
+
+## Module
+
+Dans *Contenu → Modules du site*, créez un module **AAJ Products Module**, puis choisissez son contenu (ASIN, meilleures ventes ou nouveautés) et son gabarit. Le plugin de contenu AAJ doit être activé, sinon le module n'affiche rien.
 
 ## Keyword Auto Linker
 
@@ -192,6 +198,7 @@ component/                  com_aaj
 │   │   ├── Product/AajProduct.php      conversion réponse API -> ligne de cache, accès aux champs
 │   │   ├── Helper/RenderHelper.php     helpers utilisés par les gabarits
 │   │   ├── Helper/AutoLinker.php       Keyword Auto Linker (traitement du texte)
+│   │   ├── Helper/Shortcode.php        reconnaissance des shortcodes
 │   │   ├── Helper/ConfigHelper.php
 │   │   ├── Cache/CacheManager.php
 │   │   └── Database/                   tables produits et listes
@@ -247,10 +254,6 @@ Il affiche `OK` si tout passe.
 
 ## Limites connues
 
-- **Module `mod_aaj_products`** : il s'installe mais n'affiche pas encore de produits. Son manifeste ne déclare aucun paramètre, donc il utilise toujours le gabarit `horizontal`, qui se limite à un message ; les gabarits `list`, `vertical` et `widget-small` sont écrits mais attendent des variables (`$items`, `$renderer`) que le module ne prépare pas. En attendant, utilisez les shortcodes dans un article ou un module « Contenu personnalisé » (avec le plugin de contenu activé).
-- **Bouton *Fetch Product*** (page *Products*) : la tâche qu'il appelle n'est pas encore écrite. Un produit entre dans le cache quand un shortcode l'affiche.
-- **Réglage « shortcode tag »** : il est enregistré mais pas encore lu par le plugin, qui reconnaît toujours `{aaj ...}`.
-- **Textes de la fiche de repli** : « Voir sur Amazon », « Prix disponible sur Amazon » sont écrits en dur en français dans le plugin.
 - **Rafraîchissement du cache** : uniquement à l'affichage, pas de tâche planifiée (voir [Cache](#cache)).
 - La Creators API applique ses propres quotas et conditions d'accès. En cas d'échec, les erreurs sont écrites dans les journaux Joomla (catégorie `com_aaj`).
 

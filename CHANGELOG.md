@@ -2,6 +2,21 @@
 
 Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.0.5] - 2026-12-24
+
+### Ajouté
+
+- Le module `mod_aaj_products` affiche des produits : ASIN choisis, meilleures ventes ou nouveautés, avec quatre gabarits. Il s'appuie sur le plugin de contenu, qui doit être activé.
+- Gabarit `widget-small` (compact), utilisable aussi dans les shortcodes.
+- Bouton *Fetch Product* de la page *Products*.
+- Le réglage *Shortcode Tag* est pris en compte. `{aaj ...}` reste toujours reconnu.
+- Textes des fiches produit traduits en français et en anglais.
+
+### Corrigé
+
+- Un article contenant un shortcode n'est plus décodé en entier : du code affiché en exemple (`&lt;script&gt;`) devenait du HTML actif.
+- Un attribut peut contenir une apostrophe : `title="Voir l'offre"` était ignoré.
+
 ## [1.0.4] - 2026-12-24
 
 ### Corrigé
@@ -85,6 +100,7 @@ Alignement sur AAWP 5.1.2 (corrections Creators API). Concerne `com_aaj` et `plg
 
 Première version : composant `com_aaj`, plugin de contenu, bouton d'éditeur et module.
 
+[1.0.5]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.1...v1.0.2

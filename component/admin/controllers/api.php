@@ -100,6 +100,48 @@ class AajControllerApi extends BaseController
         }
     }
 
+    /**
+     * "Fetch Product" button of the Products page: load one ASIN from Amazon into the cache.
+     */
+    public function fetchAsin(): void
+    {
+        $app = Factory::getApplication();
+
+        if (!Session::checkToken('get')) {
+            $this->sendJson(false, 'Invalid token.', []);
+        }
+
+        $asin = strtoupper(trim($app->input->getString('asin', '')));
+        if (!preg_match('/^[A-Z0-9]{10}$/', $asin)) {
+            $this->sendJson(false, 'Invalid ASIN (10 letters or digits expected).', []);
+        }
+
+        $params = ComponentHelper::getParams('com_aaj');
+        $key    = $params->get('api_key', '');
+        $secret = $params->get('api_secret', '');
+        $tag    = $params->get('api_tag', '');
+
+        if (!$key || !$secret || !$tag) {
+            $this->sendJson(false, 'API credentials are missing (AAJ → Settings).', [], true);
+        }
+
+        try {
+            $api   = \Aaj\Component\Aaj\Administrator\Api\AmazonApi::create($key, $secret, $tag, $params->get('api_country', 'com'));
+            $items = $api->getItems([$asin]);
+            $data  = $items ? \Aaj\Component\Aaj\Administrator\Product\AajProduct::fromApiItem(reset($items)) : [];
+
+            if (empty($data['asin'])) {
+                $this->sendJson(false, $api->getErrors()[0]['Message'] ?? 'Product not found.', []);
+            }
+
+            (new \Aaj\Component\Aaj\Administrator\Database\ProductsTable())->upsert($data);
+        } catch (\Exception $e) {
+            $this->sendJson(false, $e->getMessage(), []);
+        }
+
+        $this->sendJson(true, '', $data);
+    }
+
     private function sendJson(bool $success, string $message, array $data, bool $apiUnavailable = false): void
     {
         Factory::getApplication()->setHeader('Content-Type', 'application/json; charset=utf-8');
