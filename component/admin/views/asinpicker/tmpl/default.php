@@ -190,7 +190,8 @@ function aajSearch() {
     AAJ.selected   = null;
     aajUpdatePreviewSearch();
 
-    var url = AAJ.root + '/index.php?option=com_aaj&task=api.search'
+    // Relative: the search task only exists in the administrator
+    var url = 'index.php?option=com_aaj&task=api.search'
             + '&keywords=' + encodeURIComponent(kw)
             + '&' + AAJ.token + '=1';
 

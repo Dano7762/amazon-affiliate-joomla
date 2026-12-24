@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.3-blue" alt="Version 1.0.3">
+  <img src="https://img.shields.io/badge/version-1.0.4-blue" alt="Version 1.0.4">
   <img src="https://img.shields.io/badge/Joomla-6-1A3867?logo=joomla&logoColor=white" alt="Joomla 6">
   <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+">
   <img src="https://img.shields.io/badge/Amazon-Creators%20API-FF9900?logo=amazon&logoColor=white" alt="Amazon Creators API">
@@ -59,16 +59,14 @@ Il vous faut trois informations côté Amazon : le **Client ID** et le **Client 
 
 ## Installation
 
-AAJ se compose de quatre extensions. Installez-les dans cet ordre via *Système → Installer → Extensions* :
+Installez `pkg_aaj_<version>.zip` via *Système → Installer → Extensions*. Le zip est dans les *Releases* GitHub et dans [`dist/`](dist/). Il installe quatre extensions :
 
-| # | Paquet | Type | Rôle |
-|---|---|---|---|
-| 1 | `com_aaj` | Composant | Back-office, client API, tables, CSS/JS. **Obligatoire, à installer en premier** : les plugins chargent ses classes. |
-| 2 | `plg_content_aaj` | Plugin de contenu | Transforme les shortcodes `{aaj ...}` en HTML. |
-| 3 | `plg_editors-xtd_aaj` | Plugin bouton d'éditeur | Ajoute le bouton « AAJ » sous l'éditeur. |
-| 4 | `mod_aaj_products` | Module de site | Facultatif, voir [Limites connues](#limites-connues). |
-
-Les paquets prêts à installer sont dans [`dist/`](dist/) (ou dans les *Releases* GitHub). Pour les construire vous-même, voir [Construire les paquets](#construire-les-paquets).
+| Extension | Type | Rôle |
+|---|---|---|
+| `com_aaj` | Composant | Back-office, client API, tables, CSS/JS. Les autres extensions chargent ses classes. |
+| `plg_content_aaj` | Plugin de contenu | Transforme les shortcodes `{aaj ...}` en HTML. |
+| `plg_editors-xtd_aaj` | Plugin bouton d'éditeur | Ajoute le bouton « AAJ » sous l'éditeur. |
+| `mod_aaj_products` | Module de site | Facultatif, voir [Limites connues](#limites-connues). |
 
 Après l'installation, allez dans *Système → Plugins* et activez **AAJ - Content Plugin** et le bouton d'éditeur AAJ.
 
@@ -76,9 +74,9 @@ L'installation du composant crée trois tables : `#__aaj_products` (cache des pr
 
 ## Mises à jour
 
-À partir de `com_aaj` 1.0.3, Joomla signale les nouvelles versions dans *Système → Mises à jour → Extensions* et les installe depuis cet écran. Chaque extension consulte son fichier dans [`updates/`](updates/), sur la branche `main` de ce dépôt GitHub ; les zips viennent des *Releases*.
+Joomla signale les nouvelles versions dans *Système → Mises à jour → Extensions* et les installe depuis cet écran. Il consulte pour cela [`updates/pkg_aaj.xml`](updates/pkg_aaj.xml), sur la branche `main` de ce dépôt GitHub ; le zip vient des *Releases*.
 
-Les versions antérieures ne connaissent pas cette adresse : installez les quatre paquets une dernière fois à la main, par-dessus l'existant.
+Depuis une version antérieure à la 1.0.4, installez `pkg_aaj` une fois à la main, par-dessus l'existant.
 
 ## Configuration
 
@@ -208,7 +206,9 @@ plugin_xtd/                 plg_editors-xtd_aaj (bouton d'éditeur)
 module/                     mod_aaj_products
 tests/check_api.php         autotest sans Joomla
 tests/check_updates.php     cohérence manifestes / updates / dist
-updates/                    fichiers lus par Joomla pour les alertes de mise à jour
+package/pkg_aaj.xml         manifeste du paquet qui regroupe les quatre extensions
+build.php                   construit le paquet et updates/pkg_aaj.xml
+updates/                    fichiers lus par Joomla pour les alertes de mise à jour (seul pkg_aaj.xml évolue ; les quatre autres servent aux sites restés en 1.0.3)
 dist/                       paquets zip installables
 ```
 
@@ -222,28 +222,18 @@ Un nom de gabarit inconnu retombe sur `horizontal`.
 
 ## Construire les paquets
 
-Chaque zip contient le *contenu* du dossier de l'extension à sa racine (le manifeste XML doit être au premier niveau).
-
 ```bash
-mkdir -p dist
-(cd component  && zip -r ../dist/1_com_aaj_1.0.3.zip .)
-(cd plugin     && zip -r ../dist/2_plg_content_aaj_1.0.3.zip .)
-(cd module     && zip -r ../dist/3_mod_aaj_products_1.0.1.zip .)
-(cd plugin_xtd && zip -r ../dist/4_plg_editors-xtd_aaj_1.0.1.zip .)
+php build.php
 ```
 
-Sous Windows PowerShell :
-
-```powershell
-Compress-Archive -Path component\* -DestinationPath dist\1_com_aaj_1.0.3.zip -Force
-```
+La commande crée `dist/pkg_aaj_<version>.zip` et met à jour `updates/pkg_aaj.xml` (version, lien, empreinte). La version vient de `package/pkg_aaj.xml`.
 
 ## Publier une version
 
-1. Changer la balise `<version>` des manifestes concernés, puis reconstruire leurs zips dans `dist/`.
-2. Dans les quatre fichiers `updates/*.xml`, mettre à jour le tag de la release (`infourl` et `downloadurl`) ; pour les extensions modifiées, aussi `version`, le nom du zip et `sha256` (`sha256sum dist/*.zip`).
+1. Mettre le nouveau numéro dans la balise `<version>` de `package/pkg_aaj.xml` et des quatre manifestes.
+2. Lancer `php build.php`, puis supprimer l'ancien zip de `dist/`.
 3. Lancer `php tests/check_updates.php`, qui doit afficher `OK`.
-4. Fusionner dans `main`, puis créer aussitôt la release GitHub avec les quatre zips de `dist/`, sans les reconstruire. L'alerte part dès la fusion : tant que la release n'existe pas, le téléchargement échoue.
+4. Fusionner dans `main`, puis créer aussitôt la release GitHub `v<version>` avec le zip de `dist/`, sans le reconstruire. L'alerte part dès la fusion : tant que la release n'existe pas, le téléchargement échoue.
 
 ## Tests
 
@@ -258,6 +248,7 @@ Il affiche `OK` si tout passe.
 ## Limites connues
 
 - **Module `mod_aaj_products`** : il s'installe mais n'affiche pas encore de produits. Son manifeste ne déclare aucun paramètre, donc il utilise toujours le gabarit `horizontal`, qui se limite à un message ; les gabarits `list`, `vertical` et `widget-small` sont écrits mais attendent des variables (`$items`, `$renderer`) que le module ne prépare pas. En attendant, utilisez les shortcodes dans un article ou un module « Contenu personnalisé » (avec le plugin de contenu activé).
+- **Bouton *Fetch Product*** (page *Products*) : la tâche qu'il appelle n'est pas encore écrite. Un produit entre dans le cache quand un shortcode l'affiche.
 - **Réglage « shortcode tag »** : il est enregistré mais pas encore lu par le plugin, qui reconnaît toujours `{aaj ...}`.
 - **Textes de la fiche de repli** : « Voir sur Amazon », « Prix disponible sur Amazon » sont écrits en dur en français dans le plugin.
 - **Rafraîchissement du cache** : uniquement à l'affichage, pas de tâche planifiée (voir [Cache](#cache)).

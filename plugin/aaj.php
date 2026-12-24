@@ -450,11 +450,10 @@ class PlgContentAaj extends CMSPlugin
         }
 
         $data['date_created'] = $data['date_updated'];
-        $q3 = $db->getQuery(true)->insert('#__aaj_products');
-        foreach ($data as $col => $val) {
-            $q3->columns($db->quoteName($col));
-            $q3->values($db->quote($val));
-        }
+        // One values() call = one SQL row
+        $q3 = $db->getQuery(true)->insert('#__aaj_products')
+                 ->columns($db->quoteName(array_keys($data)))
+                 ->values(implode(',', array_map([$db, 'quote'], $data)));
         $db->setQuery($q3)->execute();
         return (int)$db->insertid();
     }
