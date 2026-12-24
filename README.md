@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.6-blue" alt="Version 1.0.6">
+  <img src="https://img.shields.io/badge/version-1.0.7-blue" alt="Version 1.0.7">
   <img src="https://img.shields.io/badge/Joomla-6-1A3867?logo=joomla&logoColor=white" alt="Joomla 6">
   <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+">
   <img src="https://img.shields.io/badge/Amazon-Creators%20API-FF9900?logo=amazon&logoColor=white" alt="Amazon Creators API">
@@ -213,6 +213,8 @@ Réglages (*Réglages → Auto Linker*) :
 
 Chaque produit récupéré est enregistré dans `#__aaj_products`, chaque liste dans `#__aaj_lists`. Le rafraîchissement est paresseux : quand une page affiche un produit dont le cache a dépassé la durée configurée, AAJ interroge l'API à ce moment-là. Il n'y a pas de tâche planifiée.
 
+Si Amazon ne répond pas, AAJ continue d'afficher l'ancienne version du produit ou de la liste. Il attend ensuite 5 minutes avant de réessayer : pour tous les appels si le service ou les identifiants sont en cause, sinon pour ce produit ou cette liste seulement. Changer les identifiants dans les réglages met fin à l'attente.
+
 Pour forcer une mise à jour, supprimez le produit ou la liste dans *Composants → AAJ → Produits* ou *Listes* ; ils seront rechargés au prochain affichage. Pour ajouter un produit ou actualiser sa ligne tout de suite, saisissez son ASIN dans *Produits* et cliquez sur **Récupérer le produit**.
 
 ## Structure du dépôt
@@ -228,8 +230,7 @@ component/                  com_aaj
 │   │   ├── Helper/AutoLinker.php       Keyword Auto Linker (traitement du texte)
 │   │   ├── Helper/Shortcode.php        reconnaissance des shortcodes
 │   │   ├── Helper/ConfigHelper.php
-│   │   ├── Cache/CacheManager.php
-│   │   └── Database/                   tables produits et listes
+│   │   └── Database/ProductsTable.php  table des produits
 │   ├── controllers/        dashboard, products, lists, keywords, settings, api (recherche, Fetch Product)
 │   ├── views/              dashboard, products, lists, keywords, settings, asinpicker
 │   ├── sql/                install / uninstall / updates
@@ -295,7 +296,7 @@ php tests/check_language.php
 
 Chacun affiche `OK` si tout passe.
 
-La 1.0.6 a été installée et contrôlée en français et en anglais sur Joomla 6.0.0 et 6.2.2. Les shortcodes et le module ont été testés en 1.0.5 sur Joomla 6.0.0 avec une API Amazon simulée. Les appels réels à Amazon n'ont pas encore été vérifiés.
+La 1.0.6 a été installée et contrôlée en français et en anglais sur Joomla 6.0.0 et 6.2.2. Les shortcodes et le module ont été testés en 1.0.5 sur Joomla 6.0.0 avec une API Amazon simulée. La 1.0.7 a été installée par-dessus la 1.0.6 sur Joomla 6.2.2, et les pannes d'Amazon ont été simulées. Les appels réels à Amazon n'ont pas encore été vérifiés.
 
 ## Dépannage
 

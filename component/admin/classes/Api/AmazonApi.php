@@ -163,6 +163,19 @@ class AmazonApi
     public function setDebug(bool $debug = true): void { $this->debug = $debug; }
     public function getErrors(): array { return $this->errors; }
 
+    /** Did the last calls fail because of the service or the credentials, not of the requested item? */
+    public function isUnavailable(): bool
+    {
+        foreach ($this->errors as $e) {
+            $code = $e['Code'];
+            if ($code === 'TokenError' || str_starts_with((string) $e['Message'], 'Token request failed')
+                || (is_int($code) && ($code === 0 || $code >= 500 || in_array($code, [401, 403, 429], true)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ── Public API ────────────────────────────────────────────────────────────
 
     /**

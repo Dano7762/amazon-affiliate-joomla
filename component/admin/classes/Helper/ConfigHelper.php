@@ -9,7 +9,6 @@ namespace Aaj\Component\Aaj\Administrator\Helper;
 
 defined('_JEXEC') or die;
 
-use Aaj\Component\Aaj\Administrator\Api\AmazonApi;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\Registry\Registry;
 
@@ -74,45 +73,6 @@ class ConfigHelper
             'bestseller_template'   => $params->get('bestseller_template', 'horizontal'),
             'new_releases_template' => $params->get('new_releases_template', 'horizontal'),
         ];
-    }
-
-    /**
-     * Save component params
-     */
-    public static function saveComponent(Registry $params): bool
-    {
-        /** @var \Joomla\Database\DatabaseInterface $db */
-        $db = \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-
-        $paramsStr = $params->toString('JSON');
-
-        $query = $db->getQuery(true)
-            ->update($db->quoteName('#__extensions'))
-            ->set($db->quoteName('params') . ' = :params')
-            ->bind(':params', $paramsStr)
-            ->where($db->quoteName('element') . ' = ' . $db->quote('com_aaj'))
-            ->where($db->quoteName('type') . ' = ' . $db->quote('component'));
-
-        $db->setQuery($query);
-
-        self::$params = null; // Bust cache
-
-        return $db->execute();
-    }
-
-    /**
-     * Build and return an AmazonApi instance from stored config
-     */
-    public static function buildApi(): AmazonApi
-    {
-        $cfg = self::getAll();
-        $api = new AmazonApi(
-            $cfg['api_key'],
-            $cfg['api_secret'],
-            $cfg['api_tag'],
-            $cfg['api_country']
-        );
-        return $api;
     }
 
     /**

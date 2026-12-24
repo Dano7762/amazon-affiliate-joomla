@@ -128,4 +128,16 @@ assert(Shortcode::cleanTag('a}|b/') === 'ab' && Shortcode::cleanTag('{}') === 'a
 $enc = '&#123;aaj keywords="casque"&#125;{amz keywords="casque"}';
 assert($al($enc, ['shortcode_tag' => 'amz']) === $enc);
 
+// Failures that pause every call, versus those of a single item
+$err = new ReflectionProperty(AmazonApi::class, 'errors');
+$down = function (int|string $code, string $msg = 'x') use ($err): bool {
+    $a = new AmazonApi('amzn1.x', 's', 't', 'fr');
+    $err->setValue($a, [['Code' => $code, 'Message' => $msg]]);
+    return $a->isUnavailable();
+};
+foreach ([0, 401, 403, 429, 500, 503, 'TokenError'] as $c) assert($down($c));
+foreach ([400, 404, 'ItemNotAccessible'] as $c) assert(!$down($c));
+assert($down(400, 'Token request failed: invalid_client'));
+assert(!(new AmazonApi('amzn1.x', 's', 't', 'fr'))->isUnavailable());
+
 echo "OK\n";
