@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="component" method="upgrade">
     <name>com_aaj</name>
-    <version>1.0.5</version>
-    <description>AAJ - Amazon Affiliate product boxes, links and lists for Joomla 6.</description>
+    <version>1.0.6</version>
+    <description>COM_AAJ_DESCRIPTION</description>
     <author>AAJ</author>
     <authorUrl>https://getaaj.com</authorUrl>
     <copyright>Copyright (C) AAJ</copyright>
@@ -23,13 +23,13 @@
     </files>
 
     <administration>
-        <menu link="option=com_aaj">AAJ</menu>
+        <menu link="option=com_aaj">COM_AAJ_MENU</menu>
         <submenu>
-            <menu link="option=com_aaj&amp;view=dashboard">Dashboard</menu>
-            <menu link="option=com_aaj&amp;view=products">Products</menu>
-            <menu link="option=com_aaj&amp;view=lists">Lists</menu>
-            <menu link="option=com_aaj&amp;view=keywords">Keywords</menu>
-            <menu link="option=com_aaj&amp;view=settings">Settings</menu>
+            <menu link="option=com_aaj&amp;view=dashboard">COM_AAJ_MENU_DASHBOARD</menu>
+            <menu link="option=com_aaj&amp;view=products">COM_AAJ_MENU_PRODUCTS</menu>
+            <menu link="option=com_aaj&amp;view=lists">COM_AAJ_MENU_LISTS</menu>
+            <menu link="option=com_aaj&amp;view=keywords">COM_AAJ_MENU_KEYWORDS</menu>
+            <menu link="option=com_aaj&amp;view=settings">COM_AAJ_MENU_SETTINGS</menu>
         </submenu>
         <files folder="admin">
             <folder>controllers</folder>

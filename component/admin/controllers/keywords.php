@@ -1,6 +1,7 @@
 <?php
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Router\Route;
@@ -22,7 +23,7 @@ class AajControllerKeywords extends BaseController
             $val = strtoupper($val);
         }
         if ($kw === '' || $val === '' || ($type === 'asin' && !preg_match('/^[A-Z0-9]{10}$/', $val))) {
-            $app->enqueueMessage('Keyword and a valid target (10-character ASIN or search terms) are required.', 'error');
+            $app->enqueueMessage(Text::_('COM_AAJ_ERR_KEYWORD'), 'error');
             $this->setRedirect(Route::_('index.php?option=com_aaj&view=keywords', false));
             return;
         }
@@ -34,10 +35,10 @@ class AajControllerKeywords extends BaseController
                 ->columns($db->quoteName(['keyword', 'target_type', 'target_value', 'max_replacements', 'status', 'date_created', 'date_updated']))
                 ->values(implode(',', [$db->quote($kw), $db->quote($type), $db->quote($val), $max, 1, $db->quote($now), $db->quote($now)])))
                 ->execute();
-            $app->enqueueMessage('Keyword added.');
+            $app->enqueueMessage(Text::_('COM_AAJ_KEYWORD_ADDED'));
         } catch (\Exception $e) {
             // UNIQUE KEY on keyword
-            $app->enqueueMessage('This keyword already exists.', 'error');
+            $app->enqueueMessage(Text::_('COM_AAJ_ERR_KEYWORD_EXISTS'), 'error');
         }
         $this->setRedirect(Route::_('index.php?option=com_aaj&view=keywords', false));
     }

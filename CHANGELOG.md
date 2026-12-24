@@ -2,6 +2,22 @@
 
 Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.0.6] - 2026-12-24
+
+### Ajouté
+
+- Administration entièrement bilingue, français et anglais : écrans, menus, messages, fenêtre d'insertion de l'éditeur, noms et descriptions des extensions. La langue suit celle de Joomla.
+- `tests/check_language.php` signale tout texte manquant dans une des deux langues.
+
+### Corrigé
+
+- Aide des réglages : elle parlait d'une clé AWS4 qu'AAJ ne gère pas. Elle décrit maintenant les identifiants Creators API et renvoie vers le compte Partenaires de la boutique choisie.
+- Le plugin de contenu et le bouton d'éditeur ont un nom lisible dans la liste des extensions.
+
+### Modifié
+
+- README : démarrage rapide, réglages du module, dépannage.
+
 ## [1.0.5] - 2026-12-24
 
 ### Ajouté
@@ -100,6 +116,7 @@ Alignement sur AAWP 5.1.2 (corrections Creators API). Concerne `com_aaj` et `plg
 
 Première version : composant `com_aaj`, plugin de contenu, bouton d'éditeur et module.
 
+[1.0.6]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.2...v1.0.3
