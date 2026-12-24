@@ -1,6 +1,7 @@
 <?php
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Database\DatabaseInterface;
@@ -13,8 +14,8 @@ class AajViewKeywords
 
     public function display($tpl = null): void
     {
-        ToolbarHelper::title('AAJ - Keyword Auto Linker', 'link');
-        ToolbarHelper::custom('keywords.toggle', 'publish', '', 'Enable / Disable', true);
+        ToolbarHelper::title(Text::_('COM_AAJ_TITLE_KEYWORDS'), 'link');
+        ToolbarHelper::custom('keywords.toggle', 'publish', '', 'COM_AAJ_TOGGLE', true);
         ToolbarHelper::deleteList('', 'keywords.delete');
 
         try {

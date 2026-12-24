@@ -1,6 +1,7 @@
 <?php
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Database\DatabaseInterface;
@@ -14,7 +15,7 @@ class AajViewLists
 
     public function display($tpl = null): void
     {
-        ToolbarHelper::title('AAJ - Lists', 'list');
+        ToolbarHelper::title(Text::_('COM_AAJ_TITLE_LISTS'), 'list');
         ToolbarHelper::deleteList('', 'lists.delete');
 
         try {

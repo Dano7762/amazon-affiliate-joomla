@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="plugin" group="editors-xtd" method="upgrade">
-    <name>plg_editors-xtd_aaj</name>
-    <version>1.0.5</version>
+    <name>PLG_EDITORS_XTD_AAJ</name>
+    <version>1.0.6</version>
     <description>PLG_EDITORS_XTD_AAJ_DESCRIPTION</description>
     <author>AAJ</author>
     <authorUrl>https://getaaj.com</authorUrl>
@@ -10,6 +10,7 @@
 
     <files>
         <filename plugin="aaj">aaj.php</filename>
+        <folder>language</folder>
     </files>
 
     <languages folder="language">

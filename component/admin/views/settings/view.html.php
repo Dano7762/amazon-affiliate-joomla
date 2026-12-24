@@ -1,6 +1,7 @@
 <?php
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Component\ComponentHelper;
 
@@ -14,7 +15,7 @@ class AajViewSettings
 
     public function display($tpl = null): void
     {
-        ToolbarHelper::title('AAJ - Settings', 'cog');
+        ToolbarHelper::title(Text::_('COM_AAJ_TITLE_SETTINGS'), 'cog');
         ToolbarHelper::apply('settings.save', 'JTOOLBAR_SAVE');
 
         $p = ComponentHelper::getParams('com_aaj');
@@ -44,11 +45,11 @@ class AajViewSettings
         ];
         $this->apiReady = $this->config['api_status'];
         $this->stores = [
-            'com'=>'United States','ca'=>'Canada','co.uk'=>'United Kingdom',
-            'de'=>'Germany','fr'=>'France','it'=>'Italy','es'=>'Spain',
-            'co.jp'=>'Japan','com.au'=>'Australia','in'=>'India',
-            'com.br'=>'Brazil','com.mx'=>'Mexico','nl'=>'Netherlands',
-            'pl'=>'Poland','se'=>'Sweden','ae'=>'UAE','sg'=>'Singapore',
+            'com'=>Text::_('COM_AAJ_STORE_COM'),'ca'=>Text::_('COM_AAJ_STORE_CA'),'co.uk'=>Text::_('COM_AAJ_STORE_CO_UK'),
+            'de'=>Text::_('COM_AAJ_STORE_DE'),'fr'=>Text::_('COM_AAJ_STORE_FR'),'it'=>Text::_('COM_AAJ_STORE_IT'),'es'=>Text::_('COM_AAJ_STORE_ES'),
+            'co.jp'=>Text::_('COM_AAJ_STORE_CO_JP'),'com.au'=>Text::_('COM_AAJ_STORE_COM_AU'),'in'=>Text::_('COM_AAJ_STORE_IN'),
+            'com.br'=>Text::_('COM_AAJ_STORE_COM_BR'),'com.mx'=>Text::_('COM_AAJ_STORE_COM_MX'),'nl'=>Text::_('COM_AAJ_STORE_NL'),
+            'pl'=>Text::_('COM_AAJ_STORE_PL'),'se'=>Text::_('COM_AAJ_STORE_SE'),'ae'=>Text::_('COM_AAJ_STORE_AE'),'sg'=>Text::_('COM_AAJ_STORE_SG'),
         ];
 
         $tmpl = __DIR__ . '/tmpl/default.php';

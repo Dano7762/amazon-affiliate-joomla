@@ -1,6 +1,7 @@
 <?php
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Router\Route;
@@ -59,7 +60,7 @@ class AajControllerSettings extends BaseController
             ->where('type = ' . $db->quote('component'));
         $db->setQuery($u)->execute();
 
-        $app->enqueueMessage('Settings saved successfully.');
+        $app->enqueueMessage(Text::_('COM_AAJ_SETTINGS_SAVED'));
         $this->setRedirect(Route::_('index.php?option=com_aaj&view=settings', false));
     }
 
@@ -73,7 +74,7 @@ class AajControllerSettings extends BaseController
         $country = trim($app->input->getString('api_country', 'fr'));
 
         if (!$key || !$secret || !$tag) {
-            echo json_encode(['success' => false, 'message' => 'Missing credentials']);
+            echo json_encode(['success' => false, 'message' => Text::_('COM_AAJ_ERR_CREDENTIALS')]);
             $app->close();
             return;
         }
@@ -81,7 +82,7 @@ class AajControllerSettings extends BaseController
         // Load the API class
         $apiFile = JPATH_ADMINISTRATOR . '/components/com_aaj/classes/Api/AmazonApi.php';
         if (!is_file($apiFile)) {
-            echo json_encode(['success' => false, 'message' => 'API class not found: ' . $apiFile]);
+            echo json_encode(['success' => false, 'message' => Text::_('COM_AAJ_CONNECTION_FAILED') . ' ' . $apiFile]);
             $app->close();
             return;
         }
@@ -115,10 +116,10 @@ class AajControllerSettings extends BaseController
                 ->where('type = ' . $db->quote('component'));
             $db->setQuery($u)->execute();
 
-            echo json_encode(['success' => true, 'message' => 'Connection successful! Credentials saved.']);
+            echo json_encode(['success' => true, 'message' => Text::_('COM_AAJ_CONNECTION_OK')]);
         } else {
             $errors = $api->getErrors();
-            $msg    = !empty($errors[0]['Message']) ? $errors[0]['Message'] : 'Connection failed';
+            $msg    = !empty($errors[0]['Message']) ? $errors[0]['Message'] : Text::_('COM_AAJ_CONNECTION_FAILED');
             echo json_encode(['success' => false, 'message' => $msg]);
         }
 

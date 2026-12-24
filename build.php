@@ -42,17 +42,18 @@ function listFiles(string $dir): array
     return $files;
 }
 
-$package = ['pkg_aaj.xml' => __DIR__ . '/package/pkg_aaj.xml'];
+$package = listFiles(__DIR__ . '/package');
+$temp    = [];
 
 foreach ($sources as $name => $dir) {
     $tmp = tempnam(sys_get_temp_dir(), 'aaj');
     zipFiles($tmp, listFiles(__DIR__ . "/$dir"));
-    $package["$name.zip"] = $tmp;
+    $package["$name.zip"] = $temp[] = $tmp;
 }
 
 $target = __DIR__ . "/dist/pkg_aaj_$version.zip";
 zipFiles($target, $package);
-array_map('unlink', array_slice($package, 1));
+array_map('unlink', $temp);
 
 $sha = hash_file('sha256', $target);
 file_put_contents(__DIR__ . '/updates/pkg_aaj.xml', <<<XML

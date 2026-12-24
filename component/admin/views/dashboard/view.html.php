@@ -17,7 +17,7 @@ class AajViewDashboard
 
     public function display($tpl = null): void
     {
-        ToolbarHelper::title('AAJ - Dashboard', 'home');
+        ToolbarHelper::title(Text::_('COM_AAJ_TITLE_DASHBOARD'), 'home');
 
         try {
             $db = Factory::getContainer()->get(DatabaseInterface::class);

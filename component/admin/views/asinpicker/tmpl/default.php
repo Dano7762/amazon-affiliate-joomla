@@ -1,10 +1,14 @@
-<?php defined('_JEXEC') or die; ?>
+<?php
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Language\Text;
+?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?php echo \Joomla\CMS\Factory::getApplication()->getLanguage()->getTag(); ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Insérer un produit Amazon</title>
+<title><?php echo Text::_('COM_AAJ_PICK_TITLE'); ?></title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; color: #333; background: #fff; padding: 16px; }
@@ -76,8 +80,8 @@ select.aaj-input { background: #fff; }
 <body>
 
 <div class="aaj-tabs">
-    <button class="aaj-tab active" onclick="aajTab('search')">🔍 Rechercher</button>
-    <button class="aaj-tab" onclick="aajTab('manual')">✏️ Saisie manuelle</button>
+    <button class="aaj-tab active" onclick="aajTab('search')">🔍 <?php echo Text::_('COM_AAJ_PICK_SEARCH_TAB'); ?></button>
+    <button class="aaj-tab" onclick="aajTab('manual')">✏️ <?php echo Text::_('COM_AAJ_PICK_MANUAL_TAB'); ?></button>
 </div>
 
 <!-- Onglet Recherche -->
@@ -85,27 +89,26 @@ select.aaj-input { background: #fff; }
 
     <?php if (!$this->apiConfigured): ?>
     <div class="aaj-status aaj-status-warning">
-        ⚠️ Les clés API Amazon ne sont pas configurées dans <strong>Composants → AAJ → Settings</strong>.<br>
-        La recherche sera disponible après configuration.
+        ⚠️ <?php echo Text::_('COM_AAJ_PICK_NOT_CONFIGURED'); ?>
     </div>
     <?php else: ?>
     <div class="aaj-search-row">
-        <input type="text" id="aaj-keywords" placeholder="Ex: casque bluetooth, aspirateur robot…" autofocus
+        <input type="text" id="aaj-keywords" placeholder="<?php echo Text::_('COM_AAJ_PICK_SEARCH_HINT'); ?>" autofocus
                onkeydown="if(event.key==='Enter') aajSearch()">
-        <button class="aaj-btn aaj-btn-primary" id="aaj-search-btn" onclick="aajSearch()">Chercher</button>
+        <button class="aaj-btn aaj-btn-primary" id="aaj-search-btn" onclick="aajSearch()"><?php echo Text::_('COM_AAJ_PICK_SEARCH'); ?></button>
     </div>
     <div id="aaj-results-wrap">
-        <div class="aaj-status aaj-status-empty">Entrez des mots-clés pour rechercher un produit Amazon.</div>
+        <div class="aaj-status aaj-status-empty"><?php echo Text::_('COM_AAJ_PICK_SEARCH_INTRO'); ?></div>
     </div>
 
     <div class="aaj-field" style="margin-top:12px;">
-        <label class="aaj-label">Type de shortcode</label>
+        <label class="aaj-label"><?php echo Text::_('COM_AAJ_PICK_TYPE'); ?></label>
         <select class="aaj-input" id="aaj-type-search" onchange="aajUpdatePreviewSearch()">
-            <option value="box">box — Cadre produit complet</option>
-            <option value="link">link — Lien texte</option>
+            <option value="box">box — <?php echo Text::_('COM_AAJ_REF_BOX'); ?></option>
+            <option value="link">link — <?php echo Text::_('COM_AAJ_REF_LINK'); ?></option>
         </select>
     </div>
-    <div class="aaj-preview-label">Aperçu du shortcode :</div>
+    <div class="aaj-preview-label"><?php echo Text::_('COM_AAJ_PICK_PREVIEW'); ?></div>
     <div class="aaj-preview" id="aaj-preview-search">{aaj type="box" asin="…"}</div>
     <?php endif; ?>
 
@@ -115,24 +118,24 @@ select.aaj-input { background: #fff; }
 <div id="aaj-pane-manual" class="aaj-pane">
     <div class="aaj-row">
         <div class="aaj-field">
-            <label class="aaj-label" for="aaj-asin">ASIN du produit Amazon</label>
-            <input type="text" id="aaj-asin" class="aaj-input" placeholder="Ex: B07KB4YWQS"
+            <label class="aaj-label" for="aaj-asin"><?php echo Text::_('COM_AAJ_PICK_ASIN'); ?></label>
+            <input type="text" id="aaj-asin" class="aaj-input" placeholder="B07KB4YWQS"
                    maxlength="20" oninput="aajUpdatePreviewManual()">
         </div>
         <div class="aaj-field">
-            <label class="aaj-label" for="aaj-type-manual">Type</label>
+            <label class="aaj-label" for="aaj-type-manual"><?php echo Text::_('COM_AAJ_COL_TYPE'); ?></label>
             <select id="aaj-type-manual" class="aaj-input" onchange="aajUpdatePreviewManual()">
-                <option value="box">box — Cadre complet</option>
-                <option value="link">link — Lien texte</option>
-                <option value="field">field — Champ isolé</option>
-                <option value="bestseller">bestseller — Liste</option>
-                <option value="new_releases">new_releases — Nouveautés</option>
+                <option value="box">box — <?php echo Text::_('COM_AAJ_REF_BOX'); ?></option>
+                <option value="link">link — <?php echo Text::_('COM_AAJ_REF_LINK'); ?></option>
+                <option value="field">field — <?php echo Text::_('COM_AAJ_REF_FIELD'); ?></option>
+                <option value="bestseller">bestseller — <?php echo Text::_('COM_AAJ_REF_BESTSELLER'); ?></option>
+                <option value="new_releases">new_releases — <?php echo Text::_('COM_AAJ_REF_NEW'); ?></option>
             </select>
         </div>
     </div>
 
     <div id="aaj-extra-field" style="display:none;" class="aaj-field">
-        <label class="aaj-label" for="aaj-field-name">Champ (pour type=field)</label>
+        <label class="aaj-label" for="aaj-field-name"><?php echo Text::_('COM_AAJ_PICK_FIELD'); ?></label>
         <select id="aaj-field-name" class="aaj-input" onchange="aajUpdatePreviewManual()">
             <option value="price">price</option>
             <option value="title">title</option>
@@ -145,7 +148,7 @@ select.aaj-input { background: #fff; }
     </div>
 
     <div class="aaj-field">
-        <div class="aaj-preview-label">Aperçu du shortcode :</div>
+        <div class="aaj-preview-label"><?php echo Text::_('COM_AAJ_PICK_PREVIEW'); ?></div>
         <div class="aaj-preview" id="aaj-preview-manual">{aaj type="box" asin=""}</div>
     </div>
 </div>
@@ -154,8 +157,8 @@ select.aaj-input { background: #fff; }
 <div class="aaj-footer">
     <span class="aaj-footer-selected" id="aaj-selected-info"></span>
     <div class="aaj-footer-btns">
-        <button class="aaj-btn aaj-btn-secondary" onclick="window.parent.document.querySelector('.modal.show [data-bs-dismiss]')?.click()">Annuler</button>
-        <button class="aaj-btn aaj-btn-primary" id="aaj-insert-btn" onclick="aajInsert()">Insérer dans l'article</button>
+        <button class="aaj-btn aaj-btn-secondary" onclick="window.parent.document.querySelector('.modal.show [data-bs-dismiss]')?.click()"><?php echo Text::_('COM_AAJ_PICK_CANCEL'); ?></button>
+        <button class="aaj-btn aaj-btn-primary" id="aaj-insert-btn" onclick="aajInsert()"><?php echo Text::_('COM_AAJ_PICK_INSERT'); ?></button>
     </div>
 </div>
 
@@ -185,7 +188,7 @@ function aajSearch() {
 
     var wrap = document.getElementById('aaj-results-wrap');
     var btn  = document.getElementById('aaj-search-btn');
-    wrap.innerHTML = '<div class="aaj-status aaj-status-loading"><span class="aaj-spinner"></span>Recherche en cours…</div>';
+    wrap.innerHTML = '<div class="aaj-status aaj-status-loading"><span class="aaj-spinner"></span>' + <?php echo json_encode(Text::_('COM_AAJ_PICK_SEARCHING')); ?> + '</div>';
     btn.disabled   = true;
     AAJ.selected   = null;
     aajUpdatePreviewSearch();
@@ -200,15 +203,15 @@ function aajSearch() {
         .then(function(data) {
             btn.disabled = false;
             if (!data.success || !data.data || data.data.length === 0) {
-                var msg = data.message || 'Aucun résultat trouvé.';
-                wrap.innerHTML = '<div class="aaj-status aaj-status-' + (data.api_unavailable ? 'warning' : 'empty') + '">' + msg + '</div>';
+                var msg = data.message || <?php echo json_encode(Text::_('COM_AAJ_NO_RESULTS')); ?>;
+                wrap.innerHTML = '<div class="aaj-status aaj-status-' + (data.api_unavailable ? 'warning' : 'empty') + '">' + aajEsc(msg) + '</div>';
                 return;
             }
             aajRenderResults(data.data, wrap);
         })
         .catch(function(e) {
             btn.disabled = false;
-            wrap.innerHTML = '<div class="aaj-status aaj-status-error">Erreur de connexion. Réessayez.</div>';
+            wrap.innerHTML = '<div class="aaj-status aaj-status-error">' + <?php echo json_encode(Text::_('COM_AAJ_REQUEST_FAILED')); ?> + '</div>';
         });
 }
 
@@ -234,7 +237,7 @@ function aajSelect(el) {
     document.querySelectorAll('.aaj-result').forEach(function(r) { r.classList.remove('selected'); });
     el.classList.add('selected');
     AAJ.selected = { asin: el.dataset.asin, title: el.dataset.title };
-    document.getElementById('aaj-selected-info').textContent = 'Sélectionné : ' + el.dataset.asin;
+    document.getElementById('aaj-selected-info').textContent = <?php echo json_encode(Text::_('COM_AAJ_PICK_SELECTED')); ?> + ' ' + el.dataset.asin;
     aajUpdatePreviewSearch();
 }
 
@@ -269,13 +272,13 @@ function aajInsert() {
 
     if (AAJ.activeTab === 'search') {
         if (!AAJ.selected) {
-            alert('Veuillez sélectionner un produit dans les résultats ou utiliser l\'onglet "Saisie manuelle".');
+            alert(<?php echo json_encode(Text::_('COM_AAJ_PICK_ERR_SELECT')); ?>);
             return;
         }
         shortcode = document.getElementById('aaj-preview-search').textContent;
     } else {
         var asin = document.getElementById('aaj-asin').value.trim().toUpperCase();
-        if (!asin) { alert('Veuillez entrer un ASIN.'); return; }
+        if (!asin) { alert(<?php echo json_encode(Text::_('COM_AAJ_PICK_ERR_ASIN')); ?>); return; }
         shortcode = document.getElementById('aaj-preview-manual').textContent;
     }
 

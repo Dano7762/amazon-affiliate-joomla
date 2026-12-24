@@ -1,6 +1,7 @@
 <?php
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Session\Session;
@@ -14,12 +15,12 @@ class AajControllerApi extends BaseController
 
         // CSRF check
         if (!Session::checkToken('get')) {
-            $this->sendJson(false, 'Token invalide.', []);
+            $this->sendJson(false, Text::_('COM_AAJ_ERR_TOKEN'), []);
         }
 
         $keywords = trim($app->input->getString('keywords', ''));
         if (!$keywords) {
-            $this->sendJson(false, 'Mots-clés manquants.', []);
+            $this->sendJson(false, Text::_('COM_AAJ_ERR_NO_KEYWORDS'), []);
         }
 
         // Load params
@@ -30,7 +31,7 @@ class AajControllerApi extends BaseController
         $country = $params->get('api_country', 'fr');
 
         if (!$key || !$secret || !$tag) {
-            $this->sendJson(false, 'Les clés API ne sont pas configurées dans AAJ → Settings.', [], true);
+            $this->sendJson(false, Text::_('COM_AAJ_ERR_NOT_CONFIGURED'), [], true);
         }
 
         // Register autoloader
@@ -51,16 +52,15 @@ class AajControllerApi extends BaseController
                 $errors = $api->getErrors();
                 $first  = $errors[0] ?? [];
                 $code   = $first['Code'] ?? 0;
-                $msg    = $first['Message'] ?? 'Erreur API inconnue.';
+                $msg    = $first['Message'] ?? Text::_('COM_AAJ_ERR_UNKNOWN');
 
                 if ($code === 403) {
                     $this->sendJson(false,
-                        'Accès API non encore activé par Amazon (3 ventes requises). '
-                        . 'Utilisez l\'onglet "Saisie manuelle" pour entrer l\'ASIN directement.',
+                        Text::_('COM_AAJ_ERR_ACCESS'),
                         [], true);
                 }
 
-                $this->sendJson(false, 'Erreur API (' . $code . ') : ' . $msg, []);
+                $this->sendJson(false, Text::sprintf('COM_AAJ_ERR_API', $code, $msg), []);
             }
 
             $results = [];
@@ -90,13 +90,13 @@ class AajControllerApi extends BaseController
             }
 
             if (empty($results)) {
-                $this->sendJson(false, 'Aucun résultat trouvé pour "' . htmlspecialchars($keywords) . '".', []);
+                $this->sendJson(false, Text::_('COM_AAJ_NO_RESULTS'), []);
             }
 
             $this->sendJson(true, '', $results);
 
         } catch (\Exception $e) {
-            $this->sendJson(false, 'Exception : ' . $e->getMessage(), []);
+            $this->sendJson(false, $e->getMessage(), []);
         }
     }
 
@@ -108,12 +108,12 @@ class AajControllerApi extends BaseController
         $app = Factory::getApplication();
 
         if (!Session::checkToken('get')) {
-            $this->sendJson(false, 'Invalid token.', []);
+            $this->sendJson(false, Text::_('COM_AAJ_ERR_TOKEN'), []);
         }
 
         $asin = strtoupper(trim($app->input->getString('asin', '')));
         if (!preg_match('/^[A-Z0-9]{10}$/', $asin)) {
-            $this->sendJson(false, 'Invalid ASIN (10 letters or digits expected).', []);
+            $this->sendJson(false, Text::_('COM_AAJ_ERR_ASIN'), []);
         }
 
         $params = ComponentHelper::getParams('com_aaj');
@@ -122,7 +122,7 @@ class AajControllerApi extends BaseController
         $tag    = $params->get('api_tag', '');
 
         if (!$key || !$secret || !$tag) {
-            $this->sendJson(false, 'API credentials are missing (AAJ → Settings).', [], true);
+            $this->sendJson(false, Text::_('COM_AAJ_ERR_NOT_CONFIGURED'), [], true);
         }
 
         try {
@@ -131,7 +131,7 @@ class AajControllerApi extends BaseController
             $data  = $items ? \Aaj\Component\Aaj\Administrator\Product\AajProduct::fromApiItem(reset($items)) : [];
 
             if (empty($data['asin'])) {
-                $this->sendJson(false, $api->getErrors()[0]['Message'] ?? 'Product not found.', []);
+                $this->sendJson(false, $api->getErrors()[0]['Message'] ?? Text::_('COM_AAJ_ERR_NOT_FOUND'), []);
             }
 
             (new \Aaj\Component\Aaj\Administrator\Database\ProductsTable())->upsert($data);

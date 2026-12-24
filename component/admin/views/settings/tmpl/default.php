@@ -1,5 +1,6 @@
 <?php
 defined('_JEXEC') or die;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Factory;
 $token = Factory::getApplication()->getFormToken();
@@ -26,8 +27,8 @@ $associateLinks = [
 ];
 $currentLink = $associateLinks[$cfg['api_country']] ?? $associateLinks['fr'];
 
-// Detect if current key is OAuth format
-$isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) === 0;
+// v3 (Login with Amazon) credentials, same rule as AmazonApi
+$isOAuth = str_starts_with($cfg['api_key'] ?? '', 'amzn');
 ?>
 <style>
 .aaj-tabs  { display:flex; gap:4px; border-bottom:2px solid var(--color-border-tertiary); margin-bottom:20px; }
@@ -59,20 +60,20 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
 
   <?php if ($cfg['api_status']): ?>
   <div class="alert alert-success mb-3">
-    ✅ <strong>API connected.</strong>
-    Store: <strong>amazon.<?php echo htmlspecialchars($cfg['api_country']); ?></strong>
-    &nbsp;|&nbsp; Tag: <strong><?php echo htmlspecialchars($cfg['api_tag']); ?></strong>
-    &nbsp;|&nbsp; Mode: <span class="aaj-badge <?php echo $isOAuth ? 'aaj-badge-oauth' : 'aaj-badge-classic'; ?>">
-      <?php echo $isOAuth ? 'OAuth 2.0 (Creators API)' : 'Classic AWS4'; ?>
+    ✅ <strong><?php echo Text::_('COM_AAJ_API_CONNECTED'); ?></strong>
+    <?php echo Text::_('COM_AAJ_STORE'); ?> <strong>amazon.<?php echo htmlspecialchars($cfg['api_country']); ?></strong>
+    &nbsp;|&nbsp; <?php echo Text::_('COM_AAJ_TAG'); ?> <strong><?php echo htmlspecialchars($cfg['api_tag']); ?></strong>
+    &nbsp;|&nbsp; <?php echo Text::_('COM_AAJ_CREDENTIALS_TYPE'); ?> <span class="aaj-badge <?php echo $isOAuth ? 'aaj-badge-oauth' : 'aaj-badge-classic'; ?>">
+      <?php echo $isOAuth ? 'v3 (Login with Amazon)' : 'v2 (Cognito)'; ?>
     </span>
   </div>
   <?php endif; ?>
 
   <div class="aaj-tabs">
-    <div class="aaj-tab active" data-tab="api">🔑 API Credentials</div>
-    <div class="aaj-tab" data-tab="general">⚙️ General</div>
-    <div class="aaj-tab" data-tab="output">🎨 Output</div>
-    <div class="aaj-tab" data-tab="autolink">🔗 Auto Linker</div>
+    <div class="aaj-tab active" data-tab="api">🔑 <?php echo Text::_('COM_AAJ_TAB_API'); ?></div>
+    <div class="aaj-tab" data-tab="general">⚙️ <?php echo Text::_('COM_AAJ_TAB_GENERAL'); ?></div>
+    <div class="aaj-tab" data-tab="output">🎨 <?php echo Text::_('COM_AAJ_TAB_OUTPUT'); ?></div>
+    <div class="aaj-tab" data-tab="autolink">🔗 <?php echo Text::_('COM_AAJ_TAB_AUTOLINK'); ?></div>
   </div>
 
   <!-- ======================================================
@@ -81,17 +82,16 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
   <div class="aaj-pane active" id="aaj-pane-api">
 
     <div class="aaj-info">
-      <h6>📋 How to get your credentials — Amazon France & EU (Creators API)</h6>
+      <h6>📋 <?php echo Text::_('COM_AAJ_HELP_TITLE'); ?></h6>
       <ol>
-        <li>Go to <a href="https://partenaires.amazon.fr" target="_blank" rel="noopener"><strong>partenaires.amazon.fr</strong></a> and log in to your Associates account</li>
-        <li>Click <strong>Tools</strong> → <strong>Product Advertising API</strong> → you will be redirected to <strong>API des créateurs de contenu</strong></li>
-        <li>Click <strong>"Create application"</strong> (or use your existing application)</li>
-        <li>Copy the <strong>Client ID</strong> (format: <code>amzn1.application-oa2-client.xxx</code>) → paste in <em>Access Key / Client ID</em> below</li>
-        <li>Generate and copy the <strong>Client Secret</strong> → paste in <em>Secret Key / Client Secret</em> below</li>
-        <li>Your <strong>Associate Tag</strong> is your affiliate ID (e.g. <code>votretag-21</code>) — visible in your Associates dashboard</li>
+        <li><?php echo Text::sprintf('COM_AAJ_HELP_1', $currentLink); ?></li>
+        <li><?php echo Text::_('COM_AAJ_HELP_2'); ?></li>
+        <li><?php echo Text::_('COM_AAJ_HELP_3'); ?></li>
+        <li><?php echo Text::_('COM_AAJ_HELP_4'); ?></li>
+        <li><?php echo Text::_('COM_AAJ_HELP_5'); ?></li>
       </ol>
       <p style="margin:8px 0 0;font-size:12px;color:var(--color-text-secondary)">
-        💡 AAJ auto-detects the key format: if your Access Key starts with <code>amzn1.application-oa2-client.</code> it uses OAuth 2.0 automatically. Otherwise it uses the classic AWS4 signature.
+        💡 <?php echo Text::_('COM_AAJ_HELP_FORMAT'); ?>
       </p>
     </div>
 
@@ -99,7 +99,7 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
       <div class="card-body">
 
         <div class="row mb-3 align-items-center">
-          <label class="col-md-3 col-form-label fw-bold">Amazon Store</label>
+          <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_AMAZON_STORE'); ?></label>
           <div class="col-md-5">
             <select name="jform[api_country]" class="form-select" id="aaj-country-select">
               <?php foreach ($this->stores as $code => $label): ?>
@@ -113,52 +113,44 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
 
         <div class="row mb-3 align-items-center">
           <label class="col-md-3 col-form-label fw-bold">
-            Access Key
-            <small class="d-block text-muted fw-normal" style="font-size:11px">or Client ID</small>
+            Client ID
           </label>
           <div class="col-md-6">
             <input type="text" name="jform[api_key]" class="form-control font-monospace"
                    value="<?php echo htmlspecialchars($cfg['api_key']); ?>"
-                   placeholder="AKIAIOSFODNN7EXAMPLE  or  amzn1.application-oa2-client.xxx"
+                   placeholder="amzn1.application-oa2-client.xxx"
                    autocomplete="off" style="font-size:12px;">
-            <?php if ($isOAuth): ?>
-            <small class="text-success">✅ OAuth 2.0 format detected (Creators API)</small>
-            <?php else: ?>
-            <small class="text-muted">Classic AWS4 key (AKIA...) or OAuth Client ID (amzn1.application-oa2-client...)</small>
-            <?php endif; ?>
           </div>
         </div>
 
         <div class="row mb-3 align-items-center">
           <label class="col-md-3 col-form-label fw-bold">
-            Secret Key
-            <small class="d-block text-muted fw-normal" style="font-size:11px">or Client Secret</small>
+            Client Secret
           </label>
           <div class="col-md-6">
             <div class="input-group">
               <input type="password" name="jform[api_secret]" class="form-control font-monospace"
                      id="aaj-secret" value="<?php echo htmlspecialchars($cfg['api_secret']); ?>"
-                     placeholder="Your secret key or client secret"
                      autocomplete="new-password" style="font-size:12px;">
-              <button type="button" class="btn btn-outline-secondary" id="aaj-toggle-secret" title="Show/hide">👁</button>
+              <button type="button" class="btn btn-outline-secondary" id="aaj-toggle-secret" title="<?php echo Text::_('COM_AAJ_SHOW_HIDE'); ?>">👁</button>
             </div>
           </div>
         </div>
 
         <div class="row mb-4 align-items-center">
-          <label class="col-md-3 col-form-label fw-bold">Associate Tag</label>
+          <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_ASSOCIATE_TAG'); ?></label>
           <div class="col-md-4">
             <input type="text" name="jform[api_tag]" class="form-control"
                    value="<?php echo htmlspecialchars($cfg['api_tag']); ?>"
-                   placeholder="yourname-21">
-            <small class="text-muted">Your affiliate tracking ID (e.g. <code>votretag-21</code>)</small>
+                   placeholder="<?php echo Text::_('COM_AAJ_TAG_EXAMPLE'); ?>">
+            <small class="text-muted"><?php echo Text::_('COM_AAJ_ASSOCIATE_TAG_DESC'); ?></small>
           </div>
         </div>
 
         <div class="row">
           <div class="col-md-6 offset-md-3">
             <button type="button" class="btn btn-outline-primary px-4" id="aaj-test-api">
-              🔌 Test Connection
+              🔌 <?php echo Text::_('COM_AAJ_TEST_CONNECTION'); ?>
             </button>
             <span id="aaj-test-result" class="ms-3 fw-bold"></span>
           </div>
@@ -175,31 +167,31 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
     <div class="card"><div class="card-body">
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Shortcode Tag</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_SHORTCODE_TAG'); ?></label>
         <div class="col-md-4">
           <input type="text" name="jform[shortcode_tag]" class="form-control"
                  value="<?php echo htmlspecialchars($cfg['shortcode_tag']); ?>">
-          <small class="text-muted">Used in articles: <code>{aaj type="box" asin="B0..."}</code>. Default: <code>aaj</code>, which always keeps working.</small>
+          <small class="text-muted"><?php echo Text::_('COM_AAJ_SHORTCODE_TAG_DESC'); ?></small>
         </div>
       </div>
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Cache Duration</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_CACHE_DURATION'); ?></label>
         <div class="col-md-3">
           <div class="input-group">
             <input type="number" name="jform[cache_duration]" class="form-control"
                    value="<?php echo (int)$cfg['cache_duration']; ?>" min="1" max="8760">
-            <span class="input-group-text">hours</span>
+            <span class="input-group-text"><?php echo Text::_('COM_AAJ_HOURS'); ?></span>
           </div>
-          <small class="text-muted">Default: 720 (30 days)</small>
+          <small class="text-muted"><?php echo Text::_('COM_AAJ_CACHE_DURATION_DESC'); ?></small>
         </div>
       </div>
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Disclaimer</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_DISCLAIMER'); ?></label>
         <div class="col-md-6">
           <textarea name="jform[disclaimer]" class="form-control" rows="2"><?php echo htmlspecialchars($cfg['disclaimer']); ?></textarea>
-          <small class="text-muted">Optional affiliate disclosure text shown below product boxes</small>
+          <small class="text-muted"><?php echo Text::_('COM_AAJ_DISCLAIMER_DESC'); ?></small>
         </div>
       </div>
 
@@ -213,34 +205,34 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
     <div class="card"><div class="card-body">
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Title Length</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_TITLE_LENGTH'); ?></label>
         <div class="col-md-3">
           <div class="input-group">
             <input type="number" name="jform[title_length]" class="form-control"
                    value="<?php echo (int)$cfg['title_length']; ?>" min="0">
-            <span class="input-group-text">chars</span>
+            <span class="input-group-text"><?php echo Text::_('COM_AAJ_CHARS'); ?></span>
           </div>
-          <small class="text-muted">0 = no limit</small>
+          <small class="text-muted"><?php echo Text::_('COM_AAJ_NO_LIMIT'); ?></small>
         </div>
       </div>
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Button Style</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_BUTTON_STYLE'); ?></label>
         <div class="col-md-4">
           <select name="jform[button_style]" class="form-select">
-            <option value="amazon"<?php echo $cfg['button_style']==='amazon'?' selected':''; ?>>Amazon (orange gradient)</option>
-            <option value="standard"<?php echo $cfg['button_style']==='standard'?' selected':''; ?>>Standard</option>
+            <option value="amazon"<?php echo $cfg['button_style']==='amazon'?' selected':''; ?>><?php echo Text::_('COM_AAJ_STYLE_AMAZON'); ?></option>
+            <option value="standard"<?php echo $cfg['button_style']==='standard'?' selected':''; ?>><?php echo Text::_('COM_AAJ_STYLE_STANDARD'); ?></option>
           </select>
         </div>
       </div>
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Default Template</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_DEFAULT_TEMPLATE'); ?></label>
         <div class="col-md-4">
           <select name="jform[box_template]" class="form-select">
-            <option value="horizontal"<?php echo $cfg['box_template']==='horizontal'?' selected':''; ?>>Horizontal</option>
-            <option value="vertical"<?php echo $cfg['box_template']==='vertical'?' selected':''; ?>>Vertical</option>
-            <option value="list"<?php echo $cfg['box_template']==='list'?' selected':''; ?>>List</option>
+            <option value="horizontal"<?php echo $cfg['box_template']==='horizontal'?' selected':''; ?>><?php echo Text::_('COM_AAJ_TPL_HORIZONTAL'); ?></option>
+            <option value="vertical"<?php echo $cfg['box_template']==='vertical'?' selected':''; ?>><?php echo Text::_('COM_AAJ_TPL_VERTICAL'); ?></option>
+            <option value="list"<?php echo $cfg['box_template']==='list'?' selected':''; ?>><?php echo Text::_('COM_AAJ_TPL_LIST'); ?></option>
           </select>
         </div>
       </div>
@@ -255,75 +247,74 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
     <div class="card"><div class="card-body">
       <input type="hidden" name="jform[autolink_form]" value="1">
 
-      <p class="text-muted">Keywords are managed in <a href="<?php echo Route::_('index.php?option=com_aaj&view=keywords'); ?>">AAJ → Keywords</a>.
-        Requires the <em>Content - AAJ</em> plugin to be enabled.</p>
+      <p class="text-muted"><?php echo Text::sprintf('COM_AAJ_AUTOLINK_INTRO', Route::_('index.php?option=com_aaj&view=keywords')); ?></p>
 
       <?php foreach ([
-          'autolink_enabled'     => ['Enable Auto Linker', 'Turn keywords into affiliate links'],
-          'autolink_in_headings' => ['Link in headings', 'Also replace keywords inside h1–h6'],
-          'autolink_in_listings' => ['Link in blog / featured listings', 'Category blog and featured views (otherwise single articles only)'],
-          'autolink_in_modules'  => ['Link in Custom modules', 'Custom modules with "Prepare Content" enabled'],
+          'autolink_enabled'     => ['COM_AAJ_AL_ENABLED', 'COM_AAJ_AL_ENABLED_DESC'],
+          'autolink_in_headings' => ['COM_AAJ_AL_HEADINGS', 'COM_AAJ_AL_HEADINGS_DESC'],
+          'autolink_in_listings' => ['COM_AAJ_AL_LISTINGS', 'COM_AAJ_AL_LISTINGS_DESC'],
+          'autolink_in_modules'  => ['COM_AAJ_AL_MODULES', 'COM_AAJ_AL_MODULES_DESC'],
       ] as $name => [$label, $help]): ?>
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold" for="aaj-<?php echo $name; ?>"><?php echo $label; ?></label>
+        <label class="col-md-3 col-form-label fw-bold" for="aaj-<?php echo $name; ?>"><?php echo Text::_($label); ?></label>
         <div class="col-md-9">
           <input type="checkbox" class="form-check-input" id="aaj-<?php echo $name; ?>" name="jform[<?php echo $name; ?>]" value="1"<?php echo $cfg[$name] ? ' checked' : ''; ?>>
-          <small class="text-muted ms-2"><?php echo $help; ?></small>
+          <small class="text-muted ms-2"><?php echo Text::_($help); ?></small>
         </div>
       </div>
       <?php endforeach; ?>
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Replacement limit</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_REPLACEMENT_LIMIT'); ?></label>
         <div class="col-md-2">
           <input type="number" name="jform[autolink_replacement_limit]" class="form-control" min="0"
                  value="<?php echo (int)$cfg['autolink_replacement_limit']; ?>">
         </div>
-        <div class="col-md-7"><small class="text-muted">Links per keyword in one article (0 = unlimited). Default: 2</small></div>
+        <div class="col-md-7"><small class="text-muted"><?php echo Text::_('COM_AAJ_REPLACEMENT_LIMIT_DESC'); ?></small></div>
       </div>
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Max links per article</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_MAX_LINKS'); ?></label>
         <div class="col-md-2">
           <input type="number" name="jform[autolink_max_links]" class="form-control" min="0"
                  value="<?php echo (int)$cfg['autolink_max_links']; ?>">
         </div>
-        <div class="col-md-7"><small class="text-muted">All keywords together (0 = unlimited). Default: 6</small></div>
+        <div class="col-md-7"><small class="text-muted"><?php echo Text::_('COM_AAJ_MAX_LINKS_DESC'); ?></small></div>
       </div>
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Link target</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_LINK_TARGET'); ?></label>
         <div class="col-md-3">
           <select name="jform[autolink_target]" class="form-select">
-            <option value="_blank"<?php echo $cfg['autolink_target']==='_blank'?' selected':''; ?>>New window (_blank)</option>
-            <option value="_self"<?php echo $cfg['autolink_target']==='_self'?' selected':''; ?>>Same window (_self)</option>
+            <option value="_blank"<?php echo $cfg['autolink_target']==='_blank'?' selected':''; ?>><?php echo Text::_('COM_AAJ_TARGET_BLANK'); ?></option>
+            <option value="_self"<?php echo $cfg['autolink_target']==='_self'?' selected':''; ?>><?php echo Text::_('COM_AAJ_TARGET_SELF'); ?></option>
           </select>
         </div>
       </div>
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Link rel</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_LINK_REL'); ?></label>
         <div class="col-md-4">
           <input type="text" name="jform[autolink_rel]" class="form-control"
                  value="<?php echo htmlspecialchars($cfg['autolink_rel']); ?>">
         </div>
-        <div class="col-md-5"><small class="text-muted">Amazon requires affiliate links to be marked: keep <code>sponsored</code>.</small></div>
+        <div class="col-md-5"><small class="text-muted"><?php echo Text::_('COM_AAJ_LINK_REL_DESC'); ?></small></div>
       </div>
 
       <div class="row mb-3 align-items-center">
-        <label class="col-md-3 col-form-label fw-bold">Extra CSS class</label>
+        <label class="col-md-3 col-form-label fw-bold"><?php echo Text::_('COM_AAJ_CSS_CLASS'); ?></label>
         <div class="col-md-4">
           <input type="text" name="jform[autolink_css_class]" class="form-control"
                  value="<?php echo htmlspecialchars($cfg['autolink_css_class']); ?>">
         </div>
-        <div class="col-md-5"><small class="text-muted">Added to <code>aaj-autolink</code></small></div>
+        <div class="col-md-5"><small class="text-muted"><?php echo Text::_('COM_AAJ_CSS_CLASS_DESC'); ?></small></div>
       </div>
     </div></div>
   </div>
 
   <div class="mt-4 d-flex gap-2">
-    <button type="submit" class="btn btn-primary px-4">💾 Save Settings</button>
-    <a href="<?php echo Route::_('index.php?option=com_aaj&view=dashboard'); ?>" class="btn btn-outline-secondary">← Dashboard</a>
+    <button type="submit" class="btn btn-primary px-4">💾 <?php echo Text::_('COM_AAJ_SAVE_SETTINGS'); ?></button>
+    <a href="<?php echo Route::_('index.php?option=com_aaj&view=dashboard'); ?>" class="btn btn-outline-secondary">← <?php echo Text::_('COM_AAJ_MENU_DASHBOARD'); ?></a>
   </div>
 
 </div>
@@ -365,7 +356,7 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
     if (testBtn) {
         testBtn.addEventListener('click', function() {
             testBtn.disabled = true;
-            testBtn.textContent = '⏳ Testing...';
+            testBtn.textContent = '⏳ ' + <?php echo json_encode(Text::_('COM_AAJ_TESTING')); ?>;
             testRes.textContent = '';
             var f = document.adminForm;
             var body = new URLSearchParams({
@@ -382,16 +373,17 @@ $isOAuth = strncmp($cfg['api_key'] ?? '', 'amzn1.application-oa2-client.', 29) =
             })
             .then(function(r){ return r.json(); })
             .then(function(d){
-                testRes.innerHTML = d.success
-                    ? '<span style="color:var(--color-text-success)">✅ ' + d.message + '</span>'
-                    : '<span style="color:var(--color-text-danger)">❌ ' + d.message + '</span>';
+                // textContent: the message may quote Amazon's raw response
+                testRes.style.color = d.success ? 'var(--color-text-success)' : 'var(--color-text-danger)';
+                testRes.textContent = (d.success ? '✅ ' : '❌ ') + d.message;
             })
             .catch(function(e){
-                testRes.innerHTML = '<span style="color:var(--color-text-danger)">❌ ' + e.message + '</span>';
+                testRes.style.color = 'var(--color-text-danger)';
+                testRes.textContent = '❌ ' + e.message;
             })
             .finally(function(){
                 testBtn.disabled = false;
-                testBtn.textContent = '🔌 Test Connection';
+                testBtn.textContent = '🔌 ' + <?php echo json_encode(Text::_('COM_AAJ_TEST_CONNECTION')); ?>;
             });
         });
     }
