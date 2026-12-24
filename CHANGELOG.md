@@ -2,6 +2,15 @@
 
 Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.0.3] - 2026-12-24
+
+Concerne les quatre extensions : `com_aaj` et `plg_content_aaj` passent en 1.0.3, le module et le bouton d'éditeur en 1.0.1.
+
+### Ajouté
+
+- Alertes de mise à jour dans Joomla (*Système → Mises à jour → Extensions*) : chaque extension consulte son fichier `updates/*.xml` sur le dépôt GitHub. Les sites en 1.0.2 ou avant doivent installer cette version à la main une dernière fois.
+- `tests/check_updates.php` vérifie que manifestes, fichiers de mise à jour et zips concordent.
+
 ## [1.0.2] - 2026-12-23
 
 Alignement sur AAWP 5.1.3. Concerne `com_aaj` et `plg_content_aaj` ; le module et le bouton d'éditeur restent en 1.0.0. Le client Creators API et le SDK d'Amazon sont identiques entre AAWP 5.1.2 et 5.1.3 ; les corrections API ci-dessous alignent AAJ sur le SDK officiel 1.3.0.
@@ -59,6 +68,7 @@ Alignement sur AAWP 5.1.2 (corrections Creators API). Concerne `com_aaj` et `plg
 
 Première version : composant `com_aaj`, plugin de contenu, bouton d'éditeur et module.
 
+[1.0.3]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/f7f5a32...042c0b5
 [1.0.0]: https://github.com/Dano7762/amazon-affiliate-joomla/commit/f7f5a32

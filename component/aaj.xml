@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="component" method="upgrade">
     <name>com_aaj</name>
-    <version>1.0.2</version>
+    <version>1.0.3</version>
     <description>AAJ - Amazon Affiliate product boxes, links and lists for Joomla 6.</description>
     <author>AAJ</author>
     <authorUrl>https://getaaj.com</authorUrl>
@@ -54,4 +54,8 @@
         <language tag="fr-FR">fr-FR/com_aaj.ini</language>
         <language tag="fr-FR">fr-FR/com_aaj.sys.ini</language>
     </languages>
+
+    <updateservers>
+        <server type="extension" priority="1" name="AAJ - Component">https://raw.githubusercontent.com/Dano7762/amazon-affiliate-joomla/main/updates/com_aaj.xml</server>
+    </updateservers>
 </extension>
