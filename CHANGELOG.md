@@ -2,6 +2,17 @@
 
 Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.0.7] - 2026-12-24
+
+### Corrigé
+
+- Une liste (meilleures ventes, nouveautés) dont le cache avait expiré disparaissait de la page quand Amazon ne répondait pas. L'ancienne liste reste maintenant affichée.
+- Après un appel en échec, AAJ attend 5 minutes avant de réessayer, au lieu de rappeler Amazon à chaque affichage de la page.
+
+### Supprimé
+
+- Code jamais utilisé : `CacheManager`, `ListsTable`, `ConfigHelper::buildApi()` et `ConfigHelper::saveComponent()`.
+
 ## [1.0.6] - 2026-12-24
 
 ### Ajouté
@@ -116,6 +127,7 @@ Alignement sur AAWP 5.1.2 (corrections Creators API). Concerne `com_aaj` et `plg
 
 Première version : composant `com_aaj`, plugin de contenu, bouton d'éditeur et module.
 
+[1.0.7]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.3...v1.0.4

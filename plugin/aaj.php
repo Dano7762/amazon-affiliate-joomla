@@ -268,7 +268,7 @@ class PlgContentAaj extends CMSPlugin
             return null;
         }
 
-        $fetched = $this->fetchFromApi([$asin]);
+        $fetched = $this->fetchFromApi($asin);
         \Joomla\CMS\Log\Log::add('AAJ fetchFromApi result count for ' . $asin . ': ' . count($fetched), \Joomla\CMS\Log\Log::DEBUG, 'com_aaj');
         return $fetched[0] ?? $row;
     }
@@ -319,7 +319,7 @@ class PlgContentAaj extends CMSPlugin
         return '';
     }
 
-    private function fetchFromApi(array $asins): array
+    private function fetchFromApi(string $asin): array
     {
         try {
             $key     = $this->getParam('api_key', '');
@@ -331,13 +331,15 @@ class PlgContentAaj extends CMSPlugin
                 \Joomla\CMS\Log\Log::add('AAJ fetchFromApi: missing credentials key=' . (int)(bool)$key . ' secret=' . (int)(bool)$secret . ' tag=' . (int)(bool)$tag, \Joomla\CMS\Log\Log::WARNING, 'com_aaj');
                 return [];
             }
+            if ($this->isApiPaused($asin)) return [];
 
             $api   = \Aaj\Component\Aaj\Administrator\Api\AmazonApi::create($key, $secret, $tag, $country);
-            $items = $api->getItems($asins);
+            $items = $api->getItems([$asin]);
 
             if (!$items) {
                 $errors = $api->getErrors();
                 \Joomla\CMS\Log\Log::add('AAJ getItems returned null. Errors: ' . json_encode($errors), \Joomla\CMS\Log\Log::WARNING, 'com_aaj');
+                $this->pauseApi($asin, $api);
                 return [];
             }
 
@@ -358,6 +360,7 @@ class PlgContentAaj extends CMSPlugin
 
     private function getCachedList(string $type, string $category, int $count): array
     {
+        $cached = [];
         try {
             $db      = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
             $country = $this->getParam('api_country', 'com');
@@ -368,31 +371,32 @@ class PlgContentAaj extends CMSPlugin
             $list = $db->loadAssoc();
 
             if ($list) {
+                foreach (json_decode($list['products'] ?? '[]', true) ?: [] as $entry) {
+                    $q2 = $db->getQuery(true)->select('*')->from('#__aaj_products')
+                             ->where('asin = ' . $db->quote($entry['asin'] ?? ''))->setLimit(1);
+                    $db->setQuery($q2);
+                    $r = $db->loadAssoc();
+                    if ($r) $cached[] = $r;
+                }
                 $cache  = (int)$this->getParam('cache_duration', 720);
                 $expiry = strtotime($list['date_updated']) + $cache * 3600;
-                if (time() < $expiry) {
-                    $stored = json_decode($list['products'] ?? '[]', true);
-                    $rows   = [];
-                    foreach ($stored as $entry) {
-                        $q2 = $db->getQuery(true)->select('*')->from('#__aaj_products')
-                                 ->where('asin = ' . $db->quote($entry['asin'] ?? ''))->setLimit(1);
-                        $db->setQuery($q2);
-                        $r = $db->loadAssoc();
-                        if ($r) $rows[] = $r;
-                    }
-                    if (!empty($rows)) return $rows;
-                }
+                if ($cached && time() < $expiry) return $cached;
             }
 
+            // From here on, an outdated list is better than none
             $key2   = $this->getParam('api_key', '');
             $secret = $this->getParam('api_secret', '');
             $tag    = $this->getParam('api_tag', '');
-            if (!$key2 || !$secret || !$tag) return [];
+            if (!$key2 || !$secret || !$tag || $this->isApiPaused($key)) return $cached;
 
             $api     = new \Aaj\Component\Aaj\Administrator\Api\AmazonApi($key2, $secret, $tag, $country);
             $apiType = $type === 'new_releases' ? 'NewReleases' : 'BestSellers';
             $items   = $api->getListItems($category, $apiType, $count);
-            if (!$items) return [];
+            if (!$items) {
+                \Joomla\CMS\Log\Log::add('AAJ getListItems returned null. Errors: ' . json_encode($api->getErrors()), \Joomla\CMS\Log\Log::WARNING, 'com_aaj');
+                $this->pauseApi($key, $api);
+                return $cached;
+            }
 
             $rows   = [];
             $stored = [];
@@ -407,8 +411,37 @@ class PlgContentAaj extends CMSPlugin
             $this->upsertList($db, $key, $type, $category, $country, $stored, $now);
             return $rows;
         } catch (\Exception $e) {
-            return [];
+            \Joomla\CMS\Log\Log::add('AAJ getCachedList exception: ' . $e->getMessage(), \Joomla\CMS\Log\Log::ERROR, 'com_aaj');
+            return $cached;
         }
+    }
+
+    /**
+     * After a failed call, wait 5 minutes before asking Amazon again: for this item only, or for
+     * every call when the service or the credentials are at fault. Changing the credentials ends the pause.
+     */
+    private function pauseApi(string $id, \Aaj\Component\Aaj\Administrator\Api\AmazonApi $api): void
+    {
+        $this->pauseCache()->store('1', $this->pauseKey($api->isUnavailable() ? '' : $id));
+    }
+
+    private function isApiPaused(string $id): bool
+    {
+        $cache = $this->pauseCache();
+        return $cache->get($this->pauseKey('')) !== false || $cache->get($this->pauseKey($id)) !== false;
+    }
+
+    private function pauseKey(string $id): string
+    {
+        return md5(json_encode([$id, $this->getParam('api_key', ''), $this->getParam('api_secret', ''),
+            $this->getParam('api_tag', ''), $this->getParam('api_country', 'com')]));
+    }
+
+    /** Works even when Joomla's cache is turned off in the global configuration. */
+    private function pauseCache(): \Joomla\CMS\Cache\CacheController
+    {
+        return Factory::getContainer()->get(\Joomla\CMS\Cache\CacheControllerFactoryInterface::class)
+            ->createCacheController('output', ['defaultgroup' => 'plg_content_aaj', 'caching' => true, 'lifetime' => 5]);
     }
 
     private function upsertProduct(array $data): int
