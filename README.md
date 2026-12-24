@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.2-blue" alt="Version 1.0.2">
+  <img src="https://img.shields.io/badge/version-1.0.3-blue" alt="Version 1.0.3">
   <img src="https://img.shields.io/badge/Joomla-6-1A3867?logo=joomla&logoColor=white" alt="Joomla 6">
   <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+">
   <img src="https://img.shields.io/badge/Amazon-Creators%20API-FF9900?logo=amazon&logoColor=white" alt="Amazon Creators API">
@@ -21,12 +21,14 @@ Le projet est un portage pour Joomla 6 du plugin WordPress AAWP, aligné sur sa 
 - [Fonctionnalités](#fonctionnalités)
 - [Prérequis](#prérequis)
 - [Installation](#installation)
+- [Mises à jour](#mises-à-jour)
 - [Configuration](#configuration)
 - [Utilisation : les shortcodes](#utilisation--les-shortcodes)
 - [Keyword Auto Linker](#keyword-auto-linker)
 - [Cache](#cache)
 - [Structure du dépôt](#structure-du-dépôt)
 - [Construire les paquets](#construire-les-paquets)
+- [Publier une version](#publier-une-version)
 - [Tests](#tests)
 - [Limites connues](#limites-connues)
 - [Licence](#licence)
@@ -71,6 +73,12 @@ Les paquets prêts à installer sont dans [`dist/`](dist/) (ou dans les *Release
 Après l'installation, allez dans *Système → Plugins* et activez **AAJ - Content Plugin** et le bouton d'éditeur AAJ.
 
 L'installation du composant crée trois tables : `#__aaj_products` (cache des produits), `#__aaj_lists` (cache des listes) et `#__aaj_keywords` (mots-clés de l'Auto Linker). Elles sont supprimées à la désinstallation.
+
+## Mises à jour
+
+À partir de `com_aaj` 1.0.3, Joomla signale les nouvelles versions dans *Système → Mises à jour → Extensions* et les installe depuis cet écran. Chaque extension consulte son fichier dans [`updates/`](updates/), sur la branche `main` de ce dépôt GitHub ; les zips viennent des *Releases*.
+
+Les versions antérieures ne connaissent pas cette adresse : installez les quatre paquets une dernière fois à la main, par-dessus l'existant.
 
 ## Configuration
 
@@ -199,6 +207,8 @@ plugin/                     plg_content_aaj (shortcodes + gabarits tmpl/{box,bes
 plugin_xtd/                 plg_editors-xtd_aaj (bouton d'éditeur)
 module/                     mod_aaj_products
 tests/check_api.php         autotest sans Joomla
+tests/check_updates.php     cohérence manifestes / updates / dist
+updates/                    fichiers lus par Joomla pour les alertes de mise à jour
 dist/                       paquets zip installables
 ```
 
@@ -216,19 +226,24 @@ Chaque zip contient le *contenu* du dossier de l'extension à sa racine (le mani
 
 ```bash
 mkdir -p dist
-(cd component  && zip -r ../dist/1_com_aaj_1.0.2.zip .)
-(cd plugin     && zip -r ../dist/2_plg_content_aaj_1.0.2.zip .)
-(cd module     && zip -r ../dist/3_mod_aaj_products_1.0.0.zip .)
-(cd plugin_xtd && zip -r ../dist/4_plg_editors-xtd_aaj_1.0.0.zip .)
+(cd component  && zip -r ../dist/1_com_aaj_1.0.3.zip .)
+(cd plugin     && zip -r ../dist/2_plg_content_aaj_1.0.3.zip .)
+(cd module     && zip -r ../dist/3_mod_aaj_products_1.0.1.zip .)
+(cd plugin_xtd && zip -r ../dist/4_plg_editors-xtd_aaj_1.0.1.zip .)
 ```
 
 Sous Windows PowerShell :
 
 ```powershell
-Compress-Archive -Path component\* -DestinationPath dist\1_com_aaj_1.0.2.zip -Force
+Compress-Archive -Path component\* -DestinationPath dist\1_com_aaj_1.0.3.zip -Force
 ```
 
-Pensez à mettre à jour la balise `<version>` du manifeste concerné avant de publier.
+## Publier une version
+
+1. Changer la balise `<version>` des manifestes concernés, puis reconstruire leurs zips dans `dist/`.
+2. Dans les quatre fichiers `updates/*.xml`, mettre à jour le tag de la release (`infourl` et `downloadurl`) ; pour les extensions modifiées, aussi `version`, le nom du zip et `sha256` (`sha256sum dist/*.zip`).
+3. Lancer `php tests/check_updates.php`, qui doit afficher `OK`.
+4. Fusionner dans `main`, puis créer aussitôt la release GitHub avec les quatre zips de `dist/`, sans les reconstruire. L'alerte part dès la fusion : tant que la release n'existe pas, le téléchargement échoue.
 
 ## Tests
 
