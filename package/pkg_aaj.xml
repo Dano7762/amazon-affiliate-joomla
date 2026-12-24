@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>AAJ - Amazon Affiliate Joomla</name>
+    <packagename>aaj</packagename>
+    <version>1.0.4</version>
+    <description>AAJ - Amazon Affiliate product boxes, links and lists for Joomla 6.</description>
+    <author>AAJ</author>
+    <authorUrl>https://getaaj.com</authorUrl>
+    <copyright>Copyright (C) AAJ</copyright>
+    <license>GPL v2</license>
+
+    <!-- com_aaj en premier : les autres extensions chargent ses classes -->
+    <files>
+        <file type="component" id="com_aaj">com_aaj.zip</file>
+        <file type="plugin" id="aaj" group="content">plg_content_aaj.zip</file>
+        <file type="plugin" id="aaj" group="editors-xtd">plg_editors-xtd_aaj.zip</file>
+        <file type="module" id="mod_aaj_products" client="site">mod_aaj_products.zip</file>
+    </files>
+
+    <updateservers>
+        <server type="extension" priority="1" name="AAJ - Amazon Affiliate Joomla">https://raw.githubusercontent.com/Dano7762/amazon-affiliate-joomla/main/updates/pkg_aaj.xml</server>
+    </updateservers>
+</extension>

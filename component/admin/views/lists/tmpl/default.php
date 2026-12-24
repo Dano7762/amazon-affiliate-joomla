@@ -1,5 +1,5 @@
 <?php defined('_JEXEC') or die; ?>
-<form action="<?php echo JRoute::_('index.php?option=com_aaj'); ?>" method="post" name="adminForm">
+<form action="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_aaj'); ?>" method="post" name="adminForm" id="adminForm">
 <div class="container-fluid p-3">
   <table class="table table-striped table-sm">
     <thead><tr>
@@ -28,5 +28,5 @@
 </div>
 <input type="hidden" name="task" value="">
 <input type="hidden" name="boxchecked" value="0">
-<?php echo JHtml::_('form.token'); ?>
+<?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
 </form>

@@ -10,5 +10,8 @@ graphify-out/
 # Anciens zips à la racine (les paquets publiés vont dans dist/)
 /*.zip
 
+# Plugin WordPress AAWP (référence, à ne pas publier)
+/version wordpress/
+
 # Visuels source (haute résolution)
 /Illustration promotionnelle*.png

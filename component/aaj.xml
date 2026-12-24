@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="component" method="upgrade">
     <name>com_aaj</name>
-    <version>1.0.3</version>
+    <version>1.0.4</version>
     <description>AAJ - Amazon Affiliate product boxes, links and lists for Joomla 6.</description>
     <author>AAJ</author>
     <authorUrl>https://getaaj.com</authorUrl>
@@ -9,13 +9,13 @@
     <license>GPL v2</license>
 
     <install><sql>
-        <file driver="mysql" charset="utf8mb4">admin/sql/install.mysql.utf8mb4.sql</file>
+        <file driver="mysql" charset="utf8">sql/install.mysql.utf8mb4.sql</file>
     </sql></install>
     <uninstall><sql>
-        <file driver="mysql" charset="utf8mb4">admin/sql/uninstall.mysql.utf8mb4.sql</file>
+        <file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8mb4.sql</file>
     </sql></uninstall>
     <update><schemas>
-        <schemapath type="mysql">admin/sql/updates/mysql</schemapath>
+        <schemapath type="mysql">sql/updates/mysql</schemapath>
     </schemas></update>
 
     <files folder="site">
@@ -54,8 +54,4 @@
         <language tag="fr-FR">fr-FR/com_aaj.ini</language>
         <language tag="fr-FR">fr-FR/com_aaj.sys.ini</language>
     </languages>
-
-    <updateservers>
-        <server type="extension" priority="1" name="AAJ - Component">https://raw.githubusercontent.com/Dano7762/amazon-affiliate-joomla/main/updates/com_aaj.xml</server>
-    </updateservers>
 </extension>

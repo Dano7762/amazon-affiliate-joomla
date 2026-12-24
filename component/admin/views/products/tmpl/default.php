@@ -1,5 +1,5 @@
 <?php defined('_JEXEC') or die; ?>
-<form action="<?php echo JRoute::_('index.php?option=com_aaj'); ?>" method="post" name="adminForm">
+<form action="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_aaj'); ?>" method="post" name="adminForm" id="adminForm">
 <div class="container-fluid p-3">
   <div class="d-flex justify-content-between mb-3">
     <div class="d-flex gap-2">
@@ -35,7 +35,7 @@
 </div>
 <input type="hidden" name="task" value="">
 <input type="hidden" name="boxchecked" value="0">
-<?php echo JHtml::_('form.token'); ?>
+<?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
 </form>
 <script>
 document.getElementById('aaj-fetch')?.addEventListener('click', function() {
@@ -43,7 +43,7 @@ document.getElementById('aaj-fetch')?.addEventListener('click', function() {
   if (!asin) return;
   var msg = document.getElementById('aaj-msg');
   msg.style.display='block'; msg.className='alert alert-info'; msg.textContent='Loading...';
-  fetch('index.php?option=com_aaj&task=settings.fetchAsin&format=json&<?php echo JSession::getFormToken(); ?>=1&asin='+encodeURIComponent(asin))
+  fetch('index.php?option=com_aaj&task=settings.fetchAsin&format=json&<?php echo \Joomla\CMS\Session\Session::getFormToken(); ?>=1&asin='+encodeURIComponent(asin))
     .then(r=>r.json()).then(d=>{
       msg.className = d.success ? 'alert alert-success' : 'alert alert-danger';
       msg.textContent = d.success ? '✅ '+d.title : '❌ '+d.message;

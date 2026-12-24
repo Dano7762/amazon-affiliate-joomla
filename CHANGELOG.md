@@ -2,6 +2,23 @@
 
 Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.0.4] - 2026-12-24
+
+### Corrigé
+
+- Le composant s'installe de nouveau : en 1.0.2 et 1.0.3, un chemin SQL erroné dans le manifeste faisait échouer l'installation.
+- Les tables sont bien créées à l'installation. En 1.0.0 et 1.0.1, Joomla ignorait le fichier SQL sans le signaler ; la mise à niveau crée les tables manquantes.
+- Pages *Dashboard*, *Products* et *Lists* : erreur 500 sur Joomla 6 (classes `JRoute`, `JHtml`, `JSession` supprimées).
+- Les produits reçus de l'API sont bien enregistrés en cache. L'insertion SQL était invalide, la fiche de repli s'affichait donc toujours.
+- Bouton *Supprimer* des pages *Products* et *Lists*.
+- Recherche de produits du bouton d'éditeur : elle appelait la partie publique du composant, qui ne la gère pas.
+
+### Modifié
+
+- Un seul zip à installer, `pkg_aaj`, qui contient les quatre extensions. Il s'installe aussi par-dessus une version antérieure.
+- Une seule alerte de mise à jour, pour le paquet. Les quatre extensions portent désormais le même numéro de version que lui.
+- `build.php` construit le paquet et son fichier de mise à jour.
+
 ## [1.0.3] - 2026-12-24
 
 Concerne les quatre extensions : `com_aaj` et `plg_content_aaj` passent en 1.0.3, le module et le bouton d'éditeur en 1.0.1.
@@ -68,6 +85,7 @@ Alignement sur AAWP 5.1.2 (corrections Creators API). Concerne `com_aaj` et `plg
 
 Première version : composant `com_aaj`, plugin de contenu, bouton d'éditeur et module.
 
+[1.0.4]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Dano7762/amazon-affiliate-joomla/compare/f7f5a32...042c0b5
